@@ -1,0 +1,1778 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; media-src blob: mediastream:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sanoq</title>
+<meta name="theme-color" content="#121c33">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%F0%9F%93%A6%3C/text%3E%3C/svg%3E">
+<script>
+(function(){
+if(/EDA5|ScanPal|Honeywell/i.test(navigator.userAgent))document.addEventListener("DOMContentLoaded",function(){document.body.classList.add("hw")});
+[Element.prototype,DocumentFragment.prototype].forEach(function(p){if(!p.append)p.append=function(){for(var i=0;i<arguments.length;i++){var a=arguments[i];this.appendChild(a instanceof Node?a:document.createTextNode(String(a)))}}});
+if(!String.prototype.padStart)String.prototype.padStart=function(n,c){var s=String(this);while(s.length<n)s=(c||" ")+s;return s};
+if(!Object.entries)Object.entries=function(o){return Object.keys(o).map(function(k){return[k,o[k]]})};
+function read(m){return function(){var f=this;return new Promise(function(ok,no){var r=new FileReader();r.onload=function(){ok(r.result)};r.onerror=no;r[m](f)})}}
+if(!Blob.prototype.arrayBuffer)Blob.prototype.arrayBuffer=read("readAsArrayBuffer");
+if(!Blob.prototype.text)Blob.prototype.text=read("readAsText");
+var d=document.createElement("div");d.style.cssText="display:flex;flex-direction:column;row-gap:1px;position:absolute";
+d.appendChild(document.createElement("div"));d.appendChild(document.createElement("div"));
+document.documentElement.appendChild(d);if(d.scrollHeight!==1)document.documentElement.className+=" nogap";d.parentNode.removeChild(d);
+})();
+</script>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Barlow+Condensed:wght@700&display=swap">
+<style>
+:root{--bg:#edf0f5;--card:#fff;--ink:#121c33;--mut:#566079;--line:#d5dae5;--acc:#1f45d8;--accfg:#fff;--accbg:#e6ebfd;--dng:#b8231a;--dngbg:#fde8e6;--nav:#121c33;--tag:#ffd23f;--tagink:#121c33;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0b101d;--card:#151d30;--ink:#eef1f8;--mut:#9aa4bd;--line:#2a3550;--acc:#93a9ff;--accfg:#0b1330;--accbg:#1f2b52;--dng:#ff8a80;--dngbg:#3b1d22;--nav:#060a14;color-scheme:dark}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow:hidden;padding-top:env(safe-area-inset-top,0px)}
+h1,h2,.pill,.qty,footer b,.nbar b,.nr .pr b{font-family:"Barlow Condensed",Barlow,sans-serif;font-variant-numeric:tabular-nums}
+button{font:inherit;font-weight:600;border:0;border-radius:8px;padding:11px 18px;min-height:44px;background:var(--acc);color:var(--accfg);cursor:pointer;touch-action:manipulation}
+button:hover{filter:brightness(1.08)}button:disabled{opacity:.4;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#app{display:flex;flex-direction:column;height:100%}
+header{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;background:var(--nav);color:#fff}
+h1{margin:0;font-size:32px;font-weight:700;line-height:1.1}
+#chip{font-size:13px;color:#b9c2da}
+.ib{width:44px;padding:0;margin-left:8px;background:#ffffff1c;color:#fff;display:inline-grid;place-items:center}
+.ib svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+.seg{display:flex;gap:4px;padding:4px 8px 8px;background:var(--nav)}
+.seg button{flex:1;background:none;color:#b9c2da}.seg .on{background:var(--tag);color:var(--tagink)}
+.pane{display:flex;flex-direction:column;flex:1;min-height:0}
+#empty{flex:1;grid-column:1/-1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px;gap:12px}
+#empty h1{font-size:44px}#empty p,#empty small{color:var(--mut);margin:0;max-width:380px}
+#vf{position:relative;height:30vh;min-height:170px;margin:12px 16px 4px;border-radius:12px;overflow:hidden;background:#060a14;display:grid;place-items:center}
+#vf video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}#vf.live video{display:block}
+#vf:not(.live)::before{content:"";position:absolute;top:18%;width:170px;height:60px;opacity:.35;background:repeating-linear-gradient(90deg,#fff 0 3px,#0000 3px 7px,#fff 7px 13px,#0000 13px 16px)}
+#vf:not(.live) #cb{position:absolute;bottom:18px;background:var(--tag);color:var(--tagink)}
+.live #cb{position:absolute;top:10px;right:10px;background:#000a;color:#fff}
+.fr{display:none;position:absolute;inset:18% 10%;border:3px solid var(--tag);border-radius:8px}.live .fr{display:block}
+.fr i{position:absolute;left:0;right:0;top:8%;height:2px;background:#ff4d4f;animation:sc 1.6s ease-in-out infinite alternate}
+@keyframes sc{to{top:92%}}
+#vf.ok{outline:5px solid var(--tag);outline-offset:-5px}
+#hint{display:none;position:absolute;bottom:10px;left:0;right:0;text-align:center;color:#fff;font-size:14px;text-shadow:0 1px 3px #000}.live #hint{display:block}
+#listw{flex:1;min-height:0;overflow-y:auto;padding:4px 16px}
+.none{text-align:center;color:var(--mut);padding:40px 0}
+.it{width:100%;background:var(--card);color:var(--ink);font-weight:400;text-align:left;padding:10px 10px 10px 14px;margin:6px 0;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.it>div:first-child{min-width:0}.it b{display:block}.it small{display:block;color:var(--mut);font-size:13px;overflow-wrap:anywhere}
+.pill{min-width:64px;text-align:center;font-size:30px;font-weight:700;background:var(--tag);color:var(--tagink);border-radius:4px;padding:0 10px}
+footer,.nbar{padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;background:var(--card);border-top:1px solid var(--line)}
+footer b,.nbar b{display:block;font-size:30px;line-height:1.1}footer small,.nbar small{color:var(--mut)}
+.pkb{width:100%;max-width:860px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:14px;overflow-y:auto;min-height:0}
+#pk .pkb{flex:1}
+.pkb>*{flex-shrink:0}
+.drop{display:block;background:var(--card);border:2px dashed var(--line);border-radius:12px;padding:36px 16px;text-align:center;cursor:pointer}
+.drop:hover,.drop.over{border-color:var(--acc);background:var(--accbg)}.drop b{display:block;font-size:18px}.drop small,.box small,.mut{color:var(--mut)}
+.box,.st{background:var(--card);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.st h2{margin:0;font-size:24px;display:flex;align-items:center;gap:10px}
+.st h2 i{font-style:normal;font-size:18px;width:30px;height:30px;border-radius:4px;background:var(--tag);color:var(--tagink);display:grid;place-items:center}
+.tg{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.tc{background:var(--bg);border:2px solid transparent;color:var(--ink);text-align:left;padding:10px;display:flex;flex-direction:column;gap:4px}
+.tc.on{border-color:var(--acc);background:var(--accbg)}.tc small{color:var(--mut);font-weight:400}
+.pg{display:grid;gap:2px;padding:5px;background:#e4e4e4;border-radius:4px;aspect-ratio:1.414/1;width:100%}
+.pg.p{aspect-ratio:.707/1;width:46%;margin:0 auto}
+.pc{display:block;position:relative;overflow:hidden;background:#fff;border:1px solid #999}
+.pc::after{content:"";position:absolute;right:10%;bottom:14%;width:46%;height:20%;background:#111}
+.pc.c::before{content:"";position:absolute;left:0;top:0;right:0;height:26%;background:#111}
+.pg.p .pc.c::before{right:46%;height:34%}
+.chips,.nsum{display:flex;gap:8px;flex-wrap:wrap}
+.ch{background:var(--bg);color:var(--ink)}.ch.on{background:var(--acc);color:var(--accfg)}
+.lk{background:none;color:var(--acc);padding:4px 0;text-align:left}
+.nsum span{background:var(--accbg);color:var(--acc);border-radius:4px;padding:4px 10px;font-weight:600}
+.nr{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.nr small{display:block;color:var(--mut);font-size:13px}.nr .pr{text-align:right;white-space:nowrap}.nr .pr b{font-size:22px;display:block}.nr s{color:var(--mut)}
+.warn{background:var(--dngbg);color:var(--dng);border-radius:8px;padding:10px 12px;font-size:14px;margin-bottom:8px}.warn summary{cursor:pointer;font-weight:600}
+#kw .warn{max-height:160px;overflow-y:auto}
+.txt{font:inherit;width:100%;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}.big{font-size:22px;text-align:center}
+#bd{position:fixed;inset:0;background:#060a1488;opacity:0;pointer-events:none;transition:opacity .2s;z-index:1}#bd.on{opacity:1;pointer-events:auto}
+#sheet{position:fixed;z-index:2;left:0;right:0;bottom:0;max-height:90%;overflow-y:auto;background:var(--card);border-radius:16px 16px 0 0;padding:16px 20px calc(20px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px;visibility:hidden;transform:translateY(105%);transition:transform .25s,visibility 0s .25s}
+#sheet.on{visibility:visible;transform:none;transition:transform .25s}#sheet>*{flex-shrink:0}
+.x{align-self:flex-end;background:none;color:var(--mut);padding:0 4px;margin:-6px 0}
+.nm{font-size:20px;font-weight:700}.sh-t small{display:block;color:var(--mut)}
+.note{margin:0;padding:10px 12px;border-radius:8px;background:var(--accbg);color:var(--acc)}
+.step{display:flex;gap:12px;justify-content:center;align-items:center}
+.rb{width:60px;height:60px;padding:0;font-size:30px;background:var(--bg);color:var(--ink)}
+.qty{width:140px;font-size:56px;font-weight:700;text-align:center;border:0;border-bottom:4px solid var(--tag);background:none;color:var(--ink)}
+.sec{background:var(--bg);color:var(--ink)}.dng{background:var(--dngbg);color:var(--dng)}
+#toast{position:fixed;z-index:3;left:50%;bottom:100px;width:max-content;max-width:calc(100% - 32px);transform:translate(-50%,20px);background:#000;color:#fff;padding:10px 16px;border-radius:8px;opacity:0;transition:.2s;pointer-events:none}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+@media (max-height:600px){#vf{height:150px;min-height:150px}}
+@media (min-width:900px){
+#app{display:grid;grid-template:auto 1fr/250px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+header{grid-area:1/1;flex-direction:column;align-items:stretch;gap:16px;padding:28px 20px 16px}
+h1{font-size:44px}header h1+span{display:block}
+.ib{width:100%;margin:6px 0 0;display:flex;justify-content:flex-start;gap:10px;padding:0 12px}.ib::after{content:attr(aria-label)}
+.seg{grid-area:2/1;flex-direction:column;justify-content:flex-start;padding:12px}
+.seg button{flex:none;text-align:left}
+.pane{grid-area:1/2/3/3}
+#ps{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(320px,1fr);grid-template-rows:minmax(0,1fr) auto;column-gap:8px}
+#vf{grid-area:1/1/3/2;height:auto;margin:20px 0 20px 20px}
+#listw{grid-area:1/2;padding-top:14px}#bar{grid-area:2/2}
+#empty{grid-row:1/3}
+.pkb{padding:28px}.tg{grid-template-columns:repeat(3,1fr)}
+#toast{bottom:32px}
+#sheet{left:auto;top:0;width:420px;max-height:none;border-radius:0;transform:translateX(105%)}#sheet.on{transform:none}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* ixcham shablon tanlash */
+#ntg{gap:8px}
+#ntg .tc{display:grid;grid-template-columns:48px minmax(0,1fr);grid-template-rows:auto auto;align-content:center;align-items:center;column-gap:10px;row-gap:0;padding:8px;min-height:56px}
+#ntg .pg{grid-column:1;grid-row:1/3;width:48px;padding:3px;gap:1px}
+#ntg .pg.p{width:28px;margin:0 auto}
+#ntg .tc b{grid-column:2;grid-row:1;align-self:end;font-size:15px;line-height:1.25}
+#ntg .tc small{grid-column:2;grid-row:2;align-self:start;font-size:12px;line-height:1.3}
+@media (max-width:420px){#ntg .tc{grid-template-columns:36px minmax(0,1fr);column-gap:8px}#ntg .pg{width:36px}#ntg .pg.p{width:22px}}
+#bar,#nbar{flex-direction:row-reverse}#bar>div,#nbar>div{text-align:right}
+/* eski Android brauzerlari */
+.fr{top:18%;bottom:18%;left:10%;right:10%}#bd{top:0;bottom:0;left:0;right:0}
+#sheet{padding:16px 20px 20px;padding:16px 20px calc(20px + env(safe-area-inset-bottom,0px))}
+#ntg .pg{height:36px}#ntg .pg.p{height:42px}
+.nogap .pkb>*+*,.nogap .box>*+*,.nogap .st>*+*,.nogap #sheet>*+*,.nogap #empty>*+*{margin-top:12px}
+.nogap .step>*+*,.nogap footer>*+*,.nogap .nbar>*+*{margin:0 6px}
+.nogap .chips>*,.nogap .nsum>*{margin:0 8px 8px 0}
+/* kichik ekran (Honeywell ScanPal EDA50K va h.k.) */
+@media (max-width:360px),(max-height:600px) and (max-width:899px){
+header{padding:4px 10px}h1{font-size:24px}#chip{font-size:12px}
+.seg{padding:2px 6px 6px}.seg button{min-height:38px;padding:6px;font-size:14px}
+#vf{height:110px;min-height:110px;margin:6px 8px 2px}#vf:not(.live)::before{height:30px;top:14px}#vf:not(.live) #cb{bottom:10px}
+#listw{padding:2px 8px}.it{margin:4px 0;padding:6px 8px}.it b{font-size:14px}.pill{font-size:24px;min-width:52px}
+footer,.nbar{padding:6px 10px}footer b,.nbar b{font-size:22px}
+.pkb{padding:8px}.st,.box{padding:10px}.drop{padding:18px 10px}
+#sheet{max-height:100%;padding:8px 12px 12px}.nm{font-size:16px}.rb{width:48px;height:48px}.qty{width:110px;font-size:40px}
+#empty{padding:12px}#empty h1{font-size:28px}}
+.nbar button,#bar button{white-space:nowrap}
+.hw #vf:not(.live){height:52px;min-height:52px}.hw #vf:not(.live)::before{display:none}.hw #vf:not(.live) #cb{bottom:4px}
+.bx{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;border-radius:12px;background:var(--tag);color:var(--tagink)}
+.bx span{font-weight:600}.bx small{display:block;font-weight:400}
+.bx b{font:700 52px/1 "Barlow Condensed",Barlow,sans-serif;white-space:nowrap}.bx b i{font-style:normal;font-size:20px;margin-left:6px}
+.tot{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 16px;border-radius:12px;background:var(--accbg);color:var(--acc)}
+.tot b{font:700 30px/1.1 "Barlow Condensed",Barlow,sans-serif;text-align:right}
+@media (max-height:600px) and (max-width:899px){.bx{padding:4px 10px}.bx b{font-size:32px}.tot{padding:4px 10px}.tot b{font-size:22px}}
+.hw header{padding:3px 10px}.hw h1{font-size:22px}.hw .seg button{min-height:34px;padding:4px}
+.hw #sheet{max-height:100%;padding:6px 12px 10px}.hw #sheet>*+*{margin-top:0}
+.hw #sheet{gap:6px}.hw .x{min-height:28px}.hw .nm{font-size:16px;line-height:1.2}
+.hw .bx{padding:4px 12px}.hw .bx b{font-size:32px}.hw .bx small{display:none}
+.hw .rb{width:52px;height:44px}.hw .qty{font-size:36px;width:110px;min-width:0}
+.hw .tot{padding:4px 12px}.hw .tot b{font-size:22px}
+#md{flex:1;grid-column:1/-1;grid-row:1/3;display:flex;flex-direction:column;justify-content:center;gap:12px;width:100%;max-width:460px;margin:0 auto;padding:16px}
+#md h2{margin:0;text-align:center;font-size:24px}
+#md button{text-align:left;padding:18px;border-radius:12px;background:var(--card);color:var(--ink);border:2px solid var(--line)}
+#md button:hover,#md button:focus-visible{border-color:var(--acc)}
+#md b{display:block;font-size:22px}#md small{display:block;color:var(--mut);font-weight:400}
+.pr{text-align:center;padding:14px;border-radius:12px;background:var(--tag);color:var(--tagink)}
+.pr b{display:block;font:700 68px/1 "Barlow Condensed",Barlow,sans-serif}.pr span{font-size:20px;font-weight:600}
+#md{overflow-y:auto}.hw #md{gap:8px;padding:8px 16px}.hw #md button{padding:10px 16px}
+#pl{order:2;flex:1;min-height:0;overflow-y:auto;padding:6px 12px}
+#pl div{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+#pl span{flex:1;font-size:14px}#pl b{white-space:nowrap}#pl button{min-width:36px;min-height:36px;padding:0}
+@media (min-width:900px){#pl{grid-column:2;grid-row:1/3}}
+#pl{padding:2px 10px}#pl div{gap:6px;padding:2px 0;cursor:pointer}#pl span{font-size:12px;line-height:1.2}#pl b{font-size:14px}
+#pl small{display:block;color:var(--acc);font-weight:700}#pl button{min-width:30px;min-height:30px}
+.tps{display:grid;grid-template-columns:1fr 1fr;gap:6px}.tps button{font-size:13px;padding:6px}
+.nr.pick{line-height:1.2;cursor:pointer;padding:3px 0;gap:8px}.nr.pick b{font-size:13px}.nr.pick small{font-size:11px;display:block}.nr small.tg{color:var(--acc);font-weight:700}
+.gh{margin-top:10px;padding:6px 10px;border-radius:8px;background:var(--accbg);color:var(--acc);font-weight:700;font-size:13px}.gh.alt{background:var(--tag);color:var(--tagink)}
+body.tsd #vf{display:none!important}
+</style>
+</head>
+<body>
+<div id="app">
+<header><div><h1>Sanoq</h1><span id="chip"></span></div><div>
+<button class="ib" id="kb" aria-label="Kod kiritish"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="3"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg></button><button class="ib" id="mn" aria-label="Menyu"><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button></div></header>
+<div class="seg"><button class="on" data-t="s">Sanoq</button><button data-t="k">Kartochka</button><button data-t="n">Narx</button></div>
+<div id="ps" class="pane">
+<section id="empty" hidden><h1>Baza yuklanmagan</h1><p>Tovar bazasi Excel faylini tanlang. Fayl faqat shu qurilmada o’qiladi va hech qayerga yuborilmaydi.</p><button id="eb">Bazani yuklash</button></section>
+<section id="md" hidden><h2>Ish turini tanlang</h2>
+<button id="m1"><b>1. Buyurtma</b><small>Kvant va qutidagi miqdor bilan</small></button>
+<button id="m2"><b>2. Sanash</b><small>Faqat tovar sonini sanash</small></button>
+<button id="m3"><b>3. Narx tekshirish</b><small>Skanerlang, narxi chiqadi</small></button></section>
+<section id="pl" hidden></section>
+<div id="vf"><video id="sv" playsinline muted></video><div class="fr"><i></i></div><button id="cb">Skanerlashni boshlash</button><div id="hint">Shtrix kodni ramka ichiga tuting</div></div>
+<div id="listw"></div>
+<footer id="bar"><div><b id="bt"></b><small id="bs"></small></div><button id="fin" disabled>Yakunlash</button></footer>
+</div>
+<div id="pk" class="pane" hidden><div class="pkb">
+<label class="drop"><b>Excel faylni tanlang</b><small id="kfn">name, shtrix code, soni ustunlari</small><input type="file" id="kf" accept=".xlsx,.xls,.csv" hidden></label>
+<div class="box"><small>Kartochkadagi sana</small><input class="txt" id="kdate"></div>
+<div id="ki" class="mut"></div><div id="kw"></div>
+<button id="kgo" disabled>PDF yaratish</button>
+<small class="mut">Har bir A4 varaqqa 3×8 = 24 kartochka. Shtrix kod xlsx dagidek chiziladi, o’zgartirilmaydi.</small>
+</div></div>
+<div id="pn" class="pane" hidden><div class="pkb" style="flex:1">
+<section class="st"><h2><i>1</i>Shablonni tanlang</h2><div class="tg" id="ntg"></div></section>
+<section class="st" id="n2"><h2><i>2</i><span id="n2t">Excel fayl</span></h2>
+<div class="mut" id="nhint"></div>
+<label class="drop"><b>Excel faylni tanlang</b><small id="nfn">.xlsx, .xls yoki .csv</small><input type="file" id="nf" accept=".xlsx,.xls,.csv" hidden></label>
+<div class="chips" id="nsh"></div>
+<button class="lk" id="nex">Namuna xlsx yuklab olish</button></section>
+<section class="st" id="n3" hidden><h2><i>3</i>Tekshiruv</h2><div class="nsum" id="nsum"></div><div id="nw"></div><div id="nlist"></div></section>
+</div>
+<div class="nbar" id="nbar" hidden><div><b id="nbt"></b><small id="nbs"></small></div><button id="ngo" disabled>PDF yaratish</button></div></div>
+</div>
+<input type="file" id="sdb" accept=".xlsx,.xls,.csv" hidden>
+<input type="file" id="ssl" accept=".xlsx,.xls,.csv" hidden>
+<input type="file" id="spr" accept=".xlsx,.xls,.csv" hidden>
+<div id="bd"></div><div id="sheet" role="dialog" aria-modal="true"></div><div id="toast" role="status" aria-live="polite"></div>
+<script>var BAZA_VER="fayl-1";</script>
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js").catch(function(){});</script>
+<script>
+var __async = (__this, __arguments, generator) => {
+  return new Promise((resolve, reject) => {
+    var fulfilled = (value) => {
+      try {
+        step(generator.next(value));
+      } catch (e) {
+        reject(e);
+      }
+    };
+    var rejected = (value) => {
+      try {
+        step(generator.throw(value));
+      } catch (e) {
+        reject(e);
+      }
+    };
+    var step = (x) => x.done ? resolve(x.value) : Promise.resolve(x.value).then(fulfilled, rejected);
+    step((generator = generator.apply(__this, __arguments)).next());
+  });
+};
+const $ = (id) => document.getElementById(id);
+const DL = { save: (_0) => __async(this, [_0], function* ({ filename, data }) {
+  const blob = data instanceof Blob ? data : new Blob([data], { type: /\.pdf$/.test(filename) ? "application/pdf" : "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.append(a);
+  a.click();
+  setTimeout(() => {
+    URL.revokeObjectURL(a.href);
+    a.remove();
+  }, 5e3);
+}) };
+const h = (t, p = {}, ...c) => {
+  const e = document.createElement(t);
+  Object.assign(e, p);
+  e.append(...c);
+  return e;
+};
+const idb = new Promise((res) => {
+  try {
+    const r = indexedDB.open("sanoq", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("kv");
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => res(null);
+  } catch (e) {
+    res(null);
+  }
+});
+const kv = {
+  get(k) {
+    return __async(this, null, function* () {
+      const d = yield idb;
+      if (!d) return null;
+      return new Promise((r) => {
+        try {
+          const q = d.transaction("kv").objectStore("kv").get(k);
+          q.onsuccess = () => {
+            var _a;
+            return r((_a = q.result) != null ? _a : null);
+          };
+          q.onerror = () => r(null);
+        } catch (e) {
+          r(null);
+        }
+      });
+    });
+  },
+  set(k, v) {
+    return __async(this, null, function* () {
+      const d = yield idb;
+      if (!d) return;
+      return new Promise((r) => {
+        try {
+          const t = d.transaction("kv", "readwrite");
+          t.objectStore("kv").put(v, k);
+          t.oncomplete = () => r();
+          t.onerror = () => r();
+        } catch (e) {
+          r();
+        }
+      });
+    });
+  }
+};
+let gen = 0, starting = false, db = null, list = [], cur = null, stream = null, rd = null, timer = null, busy = false, last = "", lastT = 0;
+const sv = $("sv"), save = () => {
+  if (!mode || mode === "price") return;
+  lists[mode] = list;
+  kv.set(mode === "count" ? "list2" : "list", list);
+};
+let mode = null;
+const lists = { order: [], count: [] };
+function setMode(m) {
+  mode = m;
+  list = lists[m] || [];
+  document.activeElement && document.activeElement.blur();
+  view();
+}
+$("m1").onclick = () => setMode("order");
+$("m2").onclick = () => setMode("count");
+$("m3").onclick = () => setMode("price");
+const toast = (m) => {
+  const t = $("toast");
+  t.textContent = m;
+  t.classList.add("on");
+  clearTimeout(toast.t);
+  toast.t = setTimeout(() => t.classList.remove("on"), 2200);
+};
+const readWb = (f) => __async(this, null, function* () {
+  return /\.csv$/i.test(f.name) ? XLSX.read((yield f.text()).replace(/^\uFEFF/, ""), { type: "string", raw: true }) : XLSX.read(yield f.arrayBuffer(), { type: "array" });
+});
+const cs = (v) => typeof v === "number" ? v.toLocaleString("fullwide", { useGrouping: false }) : String(v == null ? "" : v).trim();
+function index(rows) {
+  const map = /* @__PURE__ */ new Map();
+  rows.forEach((r, i) => map.set(r[1], i));
+  rows.forEach((r, i) => {
+    const k = "~" + r[1].replace(/^0+/, "");
+    if (!map.has(k)) map.set(k, i);
+  });
+  db = { rows, map };
+  view();
+}
+const find = (c) => {
+  if (!db) return null;
+  let i = db.map.get(c);
+  if (i == null) i = db.map.get("~" + c.replace(/^0+/, ""));
+  return i == null ? null : db.rows[i];
+};
+function view() {
+  const has = !!db;
+  $("empty").hidden = has;
+  $("md").hidden = !has || !!mode;
+  $("vf").hidden = !has || !mode;
+  $("listw").hidden = !has || !mode || mode === "price";
+  $("bar").hidden = !has || !mode;
+  $("kb").hidden = !mode || $("ps").hidden;
+  $("chip").textContent = has ? `${db.rows.length.toLocaleString("ru-RU")} ta mahsulot` + (mode ? mode === "count" ? " · Sanash" : mode === "price" ? " · Narx" : " · Buyurtma" : "") : "Baza yuklanmagan";
+  if (!has || !mode) stopCam();
+  render();
+  pbar();
+}
+$("eb").onclick = () => $("sdb").click();
+$("spr").addEventListener("change", (e) => __async(this, null, function* () {
+  const f = e.target.files[0];
+  e.target.value = "";
+  if (!f || !db) return;
+  try {
+    const wb = yield readWb(f);
+    const a = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: "" });
+    const hd = a[0].map((x) => String(x).trim().toLowerCase());
+    const ix = (re) => hd.findIndex((x) => re.test(x));
+    const cm = ix(/материал$|^sap|sap материал/), ce = ix(/ean|shtrix|штрих|barcode/), cp = ix(/^цена|^narx|^price/), cf = ix(/действует с|boshlan/), ct = ix(/действует по|tugash/);
+    if (cp < 0 || ce < 0 && cm < 0) return toast("Narx fayli mos emas: Цена va EAN-код yoki Материал ustuni kerak");
+    const day = (v) => {
+      if (typeof v === "number") return Math.floor(v) - 25569;
+      const m = String(v).match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})/), t = m ? Date.UTC(+m[3], m[2] - 1, +m[1]) : Date.parse(v);
+      return isNaN(t) ? null : Math.floor(t / 864e5);
+    };
+    const d = new Date(), today = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5;
+    const str = (v) => String(v == null ? "" : v).trim(), code = (v) => str(v).replace(/^0+/, "");
+    const byEan = new Map(), bySap = new Map(), add = (m, k, v) => {
+      if (k) m.has(k) ? m.get(k).add(v) : m.set(k, new Set([v]));
+    };
+    a.slice(1).forEach((r) => {
+      const price = Number(String(r[cp]).replace(/\s/g, "").replace(",", "."));
+      const from = cf >= 0 && r[cf] !== "" ? day(r[cf]) : null, to = ct >= 0 && r[ct] !== "" ? day(r[ct]) : null;
+      if (!(price > 0) || from !== null && from > today || to !== null && to < today) return;
+      add(byEan, ce >= 0 ? code(r[ce]) : "", price);
+      add(bySap, cm >= 0 ? str(r[cm]) : "", price);
+    });
+    let found = 0, changed = 0;
+    db.rows.forEach((r) => {
+      const one = (s) => s && s.size === 1 ? s.values().next().value : null;
+      const price = one(byEan.get(code(r[1]))) || one(bySap.get(str(r[2])));
+      if (!price) return;
+      found++;
+      if (priceOf(r) !== price) changed++;
+      while (r.length < 6) r.push("");
+      r[6] = String(price);
+    });
+    if (!found) return toast("Faylda bazaga mos, amaldagi narx topilmadi");
+    yield kv.set("db", db.rows);
+    cur = 1;
+    sheet(title("Narxlar yangilandi", f.name),
+      h("p", { className: "note", textContent: `${changed} ta narx o’zgardi. ${found} ta mahsulot narxi fayldan olindi. ${db.rows.length - found} ta mahsulotda eski holat qoldi.` }));
+  } catch (x) {
+    toast("Narx faylini o’qib bo’lmadi");
+  }
+}));
+$("sdb").addEventListener("change", (e) => __async(this, null, function* () {
+  const f = e.target.files[0];
+  e.target.value = "";
+  if (!f) return;
+  toast("O’qilmoqda…");
+  try {
+    const wb = yield readWb(f);
+    const a = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: "" });
+    const hd = a[0].map((x) => String(x).trim().toLowerCase());
+    const col = [/наименов|назван|name|nom|mahsulot/, /ean|upc|shtrix|barcode/, /sap/, /box|quti|квант/, /описание|ombor|склад/, /^еи$|birlik/, /цена|narx|price/].map((re) => hd.findIndex((x) => re.test(x)));
+    const miss = ["Название товара", "Код EAN/UPC", "SAP Материал", "Box Quantity", "Описание"].filter((x, i) => col[i] < 0);
+    if (miss.length) { toast("Ustun topilmadi: " + miss.join(", ")); return; }
+    const rows = a.slice(1).map((r) => col.map((i) => cs(r[i]))).filter((r) => r[1]);
+    if (!rows.length) throw 0;
+    index(rows);
+    yield kv.set("db", rows);
+    yield kv.set("ver", BAZA_VER);
+    toast(`Baza yuklandi: ${rows.length}`);
+  } catch (x) {
+    toast("Faylni o’qib bo’lmadi");
+  }
+}));
+let ac = null;
+function unlock() {
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    if (ac.state !== "running") ac.resume();
+  } catch (e) {
+  }
+}
+["pointerdown", "keydown", "touchend"].forEach((t) => document.addEventListener(t, unlock, true));
+const BEEP = "UklGRkZ1AABXQVZFZm10IBAAAAABAAEAgLsAAIAyAgADABgAY3VlIDQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAZGF0YYBwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAxg1X//3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///38Y+0O6+ZIAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIBP9815pnf//3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3/bHBygZIcAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIBdx+v//3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3/X8AAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIBp/BP//3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///39hP9YAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAVVJPJhy7//3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3/h/mXpdLwAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIBawKGvLFr//3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3+40kXZT6cAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAICsZMIddm7//3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3/+bi5i4oIAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIC3WOfZzHr//3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///381eA0AAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIDiOwP//3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///39zqOgAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAICKISv//3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///38w1GoqVc0AAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIDbJZ8FGEb//3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3+PgluXzZ4AAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAw+rw9K1z//3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3/gnDd5PZAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAICdj9X//3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3/2VhXes4IAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIB9uvj//3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///39qJPgAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIBt24Leghr//3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///39sKdMAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIDl25bLIzf//3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3/dAVxNcrcAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAi/KZffmb//3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///39oUUBMA6AAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAICy8s2h+nD//3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3+o7iUAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIDh1e3//3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///39YlQEAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAICk4wz//3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3+LqnmwX+IAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAID70zH//3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///38Vimcv/8MAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIB3e6ih8Er//3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///39JK1ijFJkAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIC+T8KcHWT//3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3/p6Sz9xo0AAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIBsGt///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///38B+Q4AAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAID1kQP//3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3/rk+0AAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIDMgYlXtiD//3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3+eFn3Tt8kAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIDNBpqiRUH//3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///39jWlOvnrIAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAxiqhRbmf//3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///39IATs3a5cAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAICVzdcjgXP//3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///38RQxsAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIBjP/T//3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///386uvcAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAICMbhj//3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3+LnHNCHdwAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIB/8ojzLTr//3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3/dUGTMCLkAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAICwdLAV5k///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3+86FFKq5YAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIB6wsdaVm3//3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3/y1CMHAYsAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIBWi+b//3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///38/XwgAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIBtiAz//3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3+cCeEAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIBU945hMSf//3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///384JnGQWMIAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIBucZ1TBE3//3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3+VCkzDZK0AAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIDDN7XAV2v//3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3++RTWzn40AAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAID/KeCLq3b//3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///38h6xcAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIDPMPv//3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///39llO8AAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAICfACb//3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3+ht24mQ9UAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIALi5QHukD//3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3/qi2CtjqwAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIB0K7czfFX//3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///39g/kPn9pIAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIBP9815pnf//3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3/bHBygZIcAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIBdx+v//3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3/X8AAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIBp/BP//3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///39hP9YAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAVVJPJhy7//3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3/h/mXpdLwAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIBawKGvLFr//3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3+40kXZT6cAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAICsZMIddm7//3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3/+bi5i4oIAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIC3WOfZzHr//3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///381eA0AAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIDiOwP//3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///39zqOgAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAICKISv//3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///38w1GoqVc0AAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIDbJZ8FGEb//3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3+PgluXzZ4AAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAw+rw9K1z//3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3/gnDd5PZAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAICdj9X//3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3/2VhXes4IAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIB9uvj//3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///39qJPgAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIBt24Leghr//3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///39sKdMAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIDl25bLIzf//3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3/dAVxNcrcAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAi/KZffmb//3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///39oUUBMA6AAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAICy8s2h+nD//3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3+o7iUAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIDh1e3//3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///39YlQEAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAICk4wz//3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3+LqnmwX+IAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAID70zH//3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///38Vimcv/8MAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIB3e6ih8Er//3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///39JK1ijFJkAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIC+T8KcHWT//3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3/p6Sz9xo0AAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIBsGt///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///38B+Q4AAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAID1kQP//3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3/rk+0AAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIDMgYlXtiD//3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3+eFn3Tt8kAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIDNBpqiRUH//3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///39jWlOvnrIAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAxiqhRbmf//3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///39IATs3a5cAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAICVzdcjgXP//3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///38RQxsAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIBjP/T//3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///386uvcAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAICMbhj//3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3+LnHNCHdwAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIB/8ojzLTr//3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3/dUGTMCLkAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAICwdLAV5k///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3+86FFKq5YAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIB6wsdaVm3//3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3/y1CMHAYsAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIBWi+b//3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///38/XwgAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIBtiAz//3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3+cCeEAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIBU945hMSf//3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///384JnGQWMIAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIBucZ1TBE3//3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3+VCkzDZK0AAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIDDN7XAV2v//3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3++RTWzn40AAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAID/KeCLq3b//3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///38h6xcAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIDPMPv//3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///39llO8AAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAICfACb//3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3+ht24mQ9UAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIALi5QHukD//3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3///3/qi2CtjqwAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIAAAIB0K7diZXh0WgMAAEJlZXAgb2YgYSBjYXNoIHJlZ2lzdGVyAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABCaWdTb3VuZEJhbmsuY29tAAAAAAAAAAAAAAAAAAAAADE0MTcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMjAxOS0wNS0wMwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQT1QQ00sRj00ODAwMCxXPTI0LE09bW9ubwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAExJU1T8AAAASU5GT0lDT1AcAAAAQ0MwIC8gV1RGUEwgLyBQdWJsaWMgZG9tYWluAElLRVnLAAAAYmlwLGJlZXAsY2FzaCxyZWdpc3RlcixzdXBlcm1hcmtldCxjaGVja291dCxjYWlzc2Usc3VwZXJtYXJjaGUsc2Nhbm5lcixiaXBwZXIsc2NhbixyZXRhaWwsc3RvcmUsZW5yZWdpc3RyZXVzZSxtYWdhc2luLGNvdXJzZSxjb2RlLGJhcnJlLGxlY3RldXIsY2Fpc3NpZXIsY2Fpc3NpZXJlLGh5cGVybWFyY2hlLHNob3BwaW5nLGNvbW1lcmNlLGVuY2Fpc3NlcgAA";
+let beepBuf = null;
+function loadBeep() {
+  if (beepBuf) return;
+  unlock();
+  if (ac) ac.decodeAudioData(Uint8Array.from(atob(BEEP), (c) => c.charCodeAt(0)).buffer, (b) => { beepBuf = b; }, () => {});
+}
+loadBeep();
+let dev = /EDA5|EDA6|ScanPal/i.test(navigator.userAgent) ? "tsd" : "phone";
+try {
+  dev = localStorage.getItem("dev") || dev;
+} catch (e) {
+}
+function setDev(d) {
+  dev = d;
+  try {
+    localStorage.setItem("dev", d);
+  } catch (e) {
+  }
+  applyDev();
+}
+function applyDev() {
+  document.body.classList.toggle("tsd", dev === "tsd");
+  if (dev === "tsd") {
+    document.body.classList.add("hw");
+    stopCam();
+  } else if (!/EDA5|EDA6|ScanPal/i.test(navigator.userAgent)) document.body.classList.remove("hw");
+}
+setTimeout(applyDev, 0);
+function beep() {
+  if (dev === "tsd") return;
+  try {
+    navigator.vibrate && navigator.vibrate(60);
+    unlock();
+    if (!beepBuf) return loadBeep();
+    const s = ac.createBufferSource();
+    s.buffer = beepBuf;
+    s.connect(ac.destination);
+    s.start();
+  } catch (e) {
+  }
+}
+function sheet(...n) {
+  const s = $("sheet");
+  s.textContent = "";
+  s.append(h("button", { className: "x", textContent: "Yopish", onclick: close }), ...n);
+  s.classList.add("on");
+  $("bd").classList.add("on");
+}
+function close() {
+  pending = null;
+  document.activeElement && document.activeElement.blur();
+  cur = null;
+  lastT = Date.now();
+  $("sheet").classList.remove("on");
+  $("bd").classList.remove("on");
+}
+$("bd").onclick = close;
+const title = (a, b) => h("div", { className: "sh-t" }, h("div", { className: "nm", textContent: a }), b ? h("small", { textContent: b }) : "");
+let sales = [];
+kv.get("sales").then((v) => { if (Array.isArray(v)) sales = v; });
+const eanKey = (v) => String(v == null ? "" : v).replace(/\D/g, "").replace(/^0+/, "");
+const nowDay = () => {
+  const d = new Date();
+  return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5;
+};
+const dmy = (n) => new Date(n * 864e5).toLocaleDateString("ru-RU", { timeZone: "UTC" });
+const saleOf = (code, mat) => {
+  const t = nowDay(), on = sales.filter((s) => s.from <= t && s.to >= t), k = eanKey(code);
+  return on.find((s) => k && s.ean === k) || on.find((s) => mat && s.sap === mat) || null;
+};
+const eff = (r) => {
+  const s = r && saleOf(r[1], r[2]);
+  return s ? s.price : priceOf(r);
+};
+$("ssl").addEventListener("change", (e) => __async(this, null, function* () {
+  const f = e.target.files[0];
+  e.target.value = "";
+  if (!f) return;
+  try {
+    const wb = yield readWb(f);
+    const a = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: "" });
+    const k = window.heads(a);
+    if (k.ct < 0 || k.ce < 0 && k.cm < 0) return toast("Chegirma fayli mos emas: tugash sanasi va shtrix yoki SAP ustuni kerak");
+    const day = (v) => {
+      if (typeof v === "number") return Math.floor(v) - 25569;
+      const m = String(v).match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})/), t = m ? Date.UTC(+m[3], m[2] - 1, +m[1]) : Date.parse(v);
+      return isNaN(t) ? null : Math.floor(t / 864e5);
+    };
+    const num = (v) => Number(String(v == null ? "" : v).replace(/\s/g, "").replace(",", ".")) || 0;
+    let added = 0, over = 0, bad = 0;
+    const map = new Map(sales.filter((s) => s.to >= nowDay()).map((s) => [`${s.ean}|${s.sap}|${s.from}`, s]));
+    a.slice(k.hi + 1).forEach((r) => {
+      if (!r.some((x) => x !== "")) return;
+      const price = num(r[k.cp]), to = day(r[k.ct]), from = k.cf >= 0 && r[k.cf] !== "" ? day(r[k.cf]) : nowDay();
+      const ean = k.ce >= 0 ? eanKey(r[k.ce]) : "", sap = k.cm >= 0 ? String(r[k.cm]).trim() : "";
+      if (!price || to === null || from === null || !ean && !sap) return bad++;
+      if (to < nowDay()) return over++;
+      map.set(`${ean}|${sap}|${from}`, { ean, sap, price, old: num(r[k.co]), from, to });
+      added++;
+    });
+    sales = Array.from(map.values());
+    yield kv.set("sales", sales);
+    cur = 1;
+    sheet(title("Chegirma tovarlar", f.name),
+      h("p", { className: "note", textContent: `${added} ta chegirma saqlandi. ${over} tasining muddati o’tgan, ${bad} ta qator to’liq emas. Hozir bazada ${sales.length} ta chegirma bor.` }));
+  } catch (x) {
+    toast("Chegirma faylini o’qib bo’lmadi");
+  }
+}));
+const priceOf = (r) => r && r[6] ? Number(String(r[6]).replace(/\s/g, "").replace(",", ".")) || 0 : 0;
+const basket = new Map();
+function pbar() {
+  const price = mode === "price";
+  $("pl").hidden = !price || $("bar").hidden;
+  $("pl").replaceChildren(...Array.from(basket.values()).reverse().map((x) => h("div", { onclick: () => tplSheet(x[0], x[2], x[5], (id, old) => {
+    x[4] = id;
+    x[5] = old;
+    pbar();
+  }) }, h("span", { textContent: x[0] }, x[4] ? h("small", { textContent: window.TPL[x[4]] }) : ""), h("b", { textContent: x[2].toLocaleString("ru-RU") }), h("button", { className: "sec", textContent: "✕", ariaLabel: "Ro’yxatdan o’chirish", onclick: (e) => {
+    e.stopPropagation();
+    basket.delete(x[1]);
+    pbar();
+  } }))));
+  $("fin").textContent = price ? "Yorliqqa o’tkazish" : "Yakunlash";
+  if (!price) return;
+  if (basket.size && document.body.classList.contains("hw")) $("vf").hidden = true;
+  $("bt").textContent = `${basket.size} ta tovar`;
+  $("bs").textContent = "yig’ildi";
+  $("fin").disabled = !basket.size;
+}
+function tplSheet(name, price, pre, done) {
+  cur = 1;
+  const old = h("input", { className: "txt", type: "number", inputMode: "numeric", placeholder: "Eski narx (chegirma uchun)", value: pre || "" });
+  const pick = (id) => {
+    if (id.startsWith("chegirma") && !(+old.value > price)) {
+      toast("Eski narx yangi narxdan katta bo’lsin");
+      old.focus();
+      return;
+    }
+    close();
+    done(id, id.startsWith("chegirma") ? +old.value : "");
+  };
+  sheet(title(name, "Yorliq shablonini tanlang"), old,
+    h("div", { className: "tps" }, ...Object.entries(window.TPL).map(([id, t]) => h("button", { className: "sec", textContent: t, onclick: () => pick(id) }))),
+    h("button", { className: "sec", textContent: "Umumiy shablonda qolsin", onclick: () => {
+      close();
+      done("", "");
+    } }));
+}
+function toLabels() {
+  if (!basket.size) return;
+  const items = Array.from(basket.values());
+  close();
+  stopCam();
+  document.querySelector("[data-t=n]").click();
+  window.fromScan(items);
+  basket.clear();
+  toast(`${items.length} ta tovar yorliqqa o’tkazildi`);
+}
+function priceSheet(code) {
+  const row = find(code), sale = row && saleOf(row[1], row[2]), price = eff(row), was = sale ? sale.old || priceOf(row) : 0;
+  cur = 1;
+  if (price) basket.set(row[1], [row[0], row[1], price, row[2], sale ? "chegirma_a4" : "", sale ? was : "", sale ? dmy(sale.from) : "", sale ? dmy(sale.to) : ""]);
+  pbar();
+  sheet(title(row ? row[0] : "Bazada yo’q", code),
+    price ? h("div", { className: "pr" }, h("b", { textContent: price.toLocaleString("ru-RU") }), h("span", { textContent: `so’m${row[5] === "КГ" ? " / kg" : ""}` }), sale ? h("span", { style: "display:block;font-size:15px", textContent: `Chegirma ${dmy(sale.to)} gacha${was > price ? `, eski narx ${was.toLocaleString("ru-RU")}` : ""}` }) : "") : h("p", { className: "note", textContent: row ? "Bazada narx yo’q. Narx ustunli bazani qayta yuklang" : "Bu shtrix kod bazada topilmadi" }),
+    h("button", { textContent: "Keyingi tovar", onclick: close }),
+    basket.size ? h("button", { className: "sec", textContent: `Narx bo’limiga o’tish (${basket.size})`, onclick: toLabels }) : "");
+}
+// Tarozi shtrix-kodi: 2100xxx (tovar) + vazn grammda(5) + nazorat raqami
+function weightCode(c) {
+  if (!/^21\d{11}$/.test(c)) return null;
+  const sum = [...c.slice(0, 12)].reduce((s, x, i) => s + x * (i % 2 ? 3 : 1), 0);
+  const g = +c.slice(7, 12);
+  return (10 - sum % 10) % 10 === +c[12] && g ? { pre: c.slice(0, 7), kg: g / 1000 } : null;
+}
+function itemSheet(code, edit) {
+  if (mode === "price") return priceSheet(code);
+  const wm = mode === "count" ? weightCode(code) : null;
+  const row = find(code) || (wm ? find(wm.pre) : null), key = row ? row[1] : wm ? wm.pre : code, ex = list.find((x) => x.code === key);
+  const isKg = !!(wm || mode === "count" && ex && ex.kg);
+  cur = 1;
+  const nm = row ? h("div", { className: "nm", textContent: row[0] }) : h("input", { className: "txt", placeholder: "Mahsulot nomi (bazada yo’q)", value: ex ? ex.name : "" });
+  const q = h("input", { type: "number", inputMode: "numeric", min: "0", className: "qty", placeholder: "0", value: edit && ex ? ex.qty : wm ? wm.kg : "" });
+  if (isKg) { q.inputMode = "decimal"; q.step = "0.001"; }
+  const count = mode === "count";
+  const box = !count && row && row[3] !== "" ? Number(row[3].replace(",", ".")) || 0 : 0, unit = isKg ? "КГ" : row ? row[5] : "";
+  const sum = h("b"), calc = () => {
+    const n = Math.max(0, Math.floor(+q.value) || 0), old = ex && !edit ? ex.qty : 0, num = (v) => Math.round(v * 1000) / 1000;
+    sum.textContent = `${old ? `(${old} + ${n})` : n} × ${box} = ${num((old + n) * box)} ${unit}`;
+  };
+  q.oninput = calc;
+  calc();
+  const st = (d) => h("button", { className: "rb", textContent: d > 0 ? "+" : "−", onclick: () => {
+    q.value = Math.max(0, (+q.value || 0) + d);
+    calc();
+  } });
+  const ok = () => {
+    const n = count && unit === "КГ" ? Math.round(+q.value * 1000) / 1000 : Math.floor(+q.value);
+    if (!(n > 0)) {
+      q.focus();
+      return;
+    }
+    if (ex) {
+      if (!row && nm.value.trim()) ex.name = nm.value.trim();
+      if (edit) ex.qty = n;
+      else ex.qty = Math.round((ex.qty + n) * 1000) / 1000;
+      if (isKg) ex.kg = 1;
+    } else list.push({ code: key, name: row ? row[0] : nm.value.trim() || "Bazada yo’q", sap: row ? row[2] : "", qty: n, kg: isKg ? 1 : 0 });
+    save();
+    render();
+    close();
+    toast("Saqlandi");
+  };
+  q.onkeydown = (e) => {
+    if (e.key === "Enter") ok();
+  };
+  pending = ok;
+  sheet(
+    h("div", { className: "sh-t" }, nm, h("small", { textContent: key + (row ? ` · SAP ${row[2]} · ${row[4]}` : " · bazada yo’q") })),
+    ex && !edit ? h("p", { className: "note", textContent: `Avval: ${ex.qty} ta. Kiritilgan son qo’shiladi.` }) : "",
+    count ? "" : box ? h("div", { className: "bx" }, h("span", {}, "1 qutidagi miqdor", h("small", { textContent: "bazadan olindi" })), h("b", {}, String(box), h("i", { textContent: unit }))) : h("p", { className: "note", textContent: "Qutidagi miqdor bazada yo’q" }),
+    h("small", { className: "mut", textContent: count ? `Soni ${unit ? `(${unit})` : ""}` : "Kvant (quti soni)" }),
+    h("div", { className: "step" }, st(-1), q, st(1)),
+    box ? h("div", { className: "tot" }, h("span", { textContent: "Jami" }), sum) : "",
+    h("button", { textContent: edit ? "Yangilash" : "Saqlash", onclick: ok }),
+    edit ? h("button", { className: "dng", textContent: "O’chirish", onclick: () => {
+      list.splice(list.indexOf(ex), 1);
+      save();
+      render();
+      close();
+    } }) : ""
+  );
+  setTimeout(() => q.focus(), 260);
+}
+let kb = "", kt = 0, kv0 = "", kti = null, pending = null;
+function hwScan(el) {
+  const code = kb;
+  kb = "";
+  clearTimeout(kti);
+  if (el && el.tagName === "INPUT") el.value = kv0;
+  const prev = document.querySelector("#sheet .qty");
+  if (pending && prev && +prev.value > 0) pending();
+  close();
+  document.body.classList.add("hw");
+  stopCam();
+  beep();
+  itemSheet(code);
+}
+document.addEventListener("keydown", (e) => {
+  if ($("ps").hidden || !db) return;
+  if (!mode) {
+    if (!cur && (e.key === "1" || e.key === "2" || e.key === "3")) {
+      e.preventDefault();
+      setMode(["order", "count", "price"][e.key - 1]);
+    }
+    return;
+  }
+  const now = Date.now(), el = document.activeElement;
+  if (now - kt > 300) {
+    kb = "";
+    kv0 = el && el.value || "";
+  }
+  kt = now;
+  clearTimeout(kti);
+  const d = /^[0-9]$/.test(e.key) ? e.key : e.keyCode >= 48 && e.keyCode <= 57 ? String(e.keyCode - 48) : "";
+  if (d) {
+    kb += d;
+    if (kb.length >= 8) kti = setTimeout(() => hwScan(document.activeElement), 350);
+    else if (!cur && !(el && el.tagName === "INPUT")) {
+      e.preventDefault();
+      kti = setTimeout(() => {
+        const typed = kb;
+        kb = "";
+        codeSheet(typed);
+      }, 200);
+    }
+  } else if ((e.keyCode === 13 || e.keyCode === 9) && kb.length >= 6) {
+    e.preventDefault();
+    e.stopPropagation();
+    hwScan(el);
+  }
+}, true);
+function wipeDb(){db=null;kv.set("db",null);kv.set("ver","");close();view()}
+function finishSheet(name, buf, ws) {
+  cur = 1;
+  const save = () => DL.save({ filename: name + ".xlsx", data: buf }).then(() => toast("Fayl saqlandi"));
+  const mailMe = () => {
+    const pw = h("input", { type: "password", className: "txt big", placeholder: "Pochta paroli", autocomplete: "off" });
+    const st = h("select", { className: "txt big" });
+    for (let i = 1; i <= 350; i++) { const v = String(i).padStart(3, "0"); st.append(h("option", { value: v, textContent: "H" + v })); }
+    st.value = localStorage.getItem("store") || "001";
+    st.onchange = () => localStorage.setItem("store", st.value);
+    const go = () => {
+      localStorage.setItem("store", st.value);
+      const pass = pw.value;
+      if (!pass) return;
+      const pin = localStorage.getItem("pin") || prompt("Sayt PIN kodi (pochta paroli emas)");
+      if (!pin) return;
+      pw.value = "";
+      toast("Yuborilmoqda…");
+      fetch("/send?name=" + encodeURIComponent(name), { method: "POST", headers: { "Content-Type": "application/octet-stream", "X-Pin": encodeURIComponent(pin), "X-Pass": encodeURIComponent(pass), "X-Store": st.value }, body: buf }).then((r) => {
+        if (r.ok) localStorage.setItem("pin", pin); else if (r.status === 403) localStorage.removeItem("pin");
+        toast(r.ok ? "Pochtaga yuborildi" : r.status === 403 ? "PIN xato" : r.status === 401 ? "Parol xato. Qayta-qayta urinmang" : "Yuborilmadi. Netlify logini tekshiring");
+      }).catch(() => toast("Serverga ulanib bo’lmadi"));
+    };
+    sheet(title("Pochtaga yuborish", "Do’koningizni tanlang. Parol saqlanmaydi"), st, pw,
+      h("button", { textContent: "Yuborish", onclick: go }),
+      h("button", { className: "sec", textContent: "Orqaga", onclick: () => finishSheet(name, buf, ws) }));
+  };
+  sheet(title("Sanoqni yakunlash", `${list.length} ta pozitsiya · ${name}`),
+    h("button", { textContent: "Pochtaga yuborish", onclick: mailMe }),
+    h("button", { className: "sec", textContent: "XLSX saqlash", onclick: save }));
+}
+function codeSheet(typed) {
+  cur = 1;
+  const i = h("input", { className: "txt big", inputMode: "numeric", placeholder: "Shtrix kod" });
+  const go = () => {
+    const c = i.value.replace(/\D/g, "");
+    if (c) {
+      beep();
+      close();
+      itemSheet(c);
+    }
+  };
+  if (typeof typed === "string") {
+    i.value = typed;
+    setTimeout(() => i.focus(), 0);
+  }
+  i.onkeydown = (e) => {
+    if (e.key === "Enter") go();
+  };
+  sheet(title("Kodni kiritish"), i, h("button", { textContent: "Qidirish", onclick: go }));
+  setTimeout(() => i.focus(), 260);
+}
+function menu() {
+  setTimeout(() => $("sheet").append(h("small", { className: "mut", textContent: "Qurilma turi" }), h("div", { className: "tps" }, ...[["phone", "Mobil telefon"], ["tsd", "TSD (Honeywell)"]].map(([id, t]) => h("button", { className: dev === id ? "" : "sec", textContent: (dev === id ? "✓ " : "") + t, onclick: () => {
+    setDev(id);
+    close();
+    toast(`Tanlandi: ${t}`);
+  } })))));
+  setTimeout(() => db && $("sheet").append(h("button", { className: "sec", textContent: "Chegirma tovarlar (Excel)", onclick: () => {
+    close();
+    $("ssl").click();
+  } }), sales.length ? h("button", { className: "sec", textContent: `Chegirmalarni tozalash (${sales.length})`, onclick: () => {
+    sales = [];
+    kv.set("sales", sales);
+    close();
+    toast("Chegirmalar o’chirildi");
+  } }) : "", h("button", { className: "sec", textContent: "Narxlarni yangilash (Excel)", onclick: () => {
+    close();
+    $("spr").click();
+  } }), h("button", { className: "sec", textContent: "Bazani qurilmadan o’chirish", onclick: wipeDb })));
+  cur = 1;
+  let armed = 0;
+  const nb = h("button", { className: "dng", hidden: !mode || mode === "price", textContent: "Yangi sanoq (ro’yxatni tozalash)", onclick: () => {
+    if (!armed) {
+      armed = 1;
+      nb.textContent = "Rostdan tozalansinmi? Yana bosing";
+      return;
+    }
+    list = [];
+    save();
+    render();
+    close();
+    toast("Ro’yxat tozalandi");
+  } });
+  sheet(title("Menyu", db ? `Baza: ${db.rows.length} ta mahsulot` : ""), h("button", { className: "sec", textContent: "Bazani almashtirish", onclick: () => {
+    close();
+    $("sdb").click();
+  } }), nb);
+}
+$("kb").onclick = codeSheet;
+$("mn").onclick = menu;
+function render() {
+  const w = $("listw");
+  w.textContent = "";
+  const tot = list.reduce((s, x) => s + x.qty, 0);
+  $("bt").textContent = `${Math.round(tot * 1000) / 1000} ${mode === "count" ? "jami" : "kvant"}`;
+  $("bs").textContent = `${list.length} ta pozitsiya`;
+  $("fin").disabled = !list.length;
+  if (!list.length) {
+    w.append(h("div", { className: "none", textContent: "Skanerlang yoki kodni kiriting" }));
+    return;
+  }
+  [...list].reverse().forEach((x) => w.append(h("button", { className: "it", onclick: () => itemSheet(x.code, true) }, h("div", {}, h("b", { textContent: x.name }), h("small", { textContent: x.code })), h("div", { className: "pill", textContent: x.qty }))));
+}
+function onCode(code) {
+  if (cur) return;
+  if (code === last && Date.now() - lastT < 2500) return;
+  last = code;
+  lastT = Date.now();
+  beep();
+  $("vf").classList.add("ok");
+  setTimeout(() => $("vf").classList.remove("ok"), 350);
+  itemSheet(code);
+}
+let camLast = "", hits = 0, seenAt = 0;
+function camCode(raw) {
+  const c = String(raw).trim(), now = Date.now(), known = db && find(c);
+  if (!known) {
+    if (!/^(\d{8}|\d{12}|\d{13})$/.test(c)) return;
+    const d = c.padStart(13, "0"), sum = [...d.slice(0, 12)].reduce((s, x, i) => s + x * (i % 2 ? 3 : 1), 0);
+    if (c.length > 8 && (10 - sum % 10) % 10 !== +d[12]) return;
+  }
+  hits = c === camLast && now - seenAt < 1500 ? hits + 1 : 1;
+  camLast = c;
+  seenAt = now;
+  if (hits < (known ? 2 : 4)) return;
+  hits = 0;
+  onCode(c);
+}
+const video = { facingMode: "environment", width: { ideal: 1920 }, height: { ideal: 1080 }, advanced: [{ focusMode: "continuous" }] };
+function startCam() {
+  return __async(this, null, function* () {
+    if (starting) return;
+    starting = true;
+    const my = gen;
+    $("cb").disabled = true;
+    try {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw 0;
+      const sup = "BarcodeDetector" in window ? yield BarcodeDetector.getSupportedFormats() : [];
+      if (sup.includes("ean_13")) {
+        const det = new BarcodeDetector({ formats: ["ean_13", "ean_8", "upc_a", "code_128"].filter((f) => sup.includes(f)) });
+        stream = yield navigator.mediaDevices.getUserMedia({ video, audio: false });
+        if (my !== gen) {
+          stopCam();
+          return;
+        }
+        sv.srcObject = stream;
+        yield sv.play();
+        if (my !== gen) return;
+        timer = setInterval(() => __async(this, null, function* () {
+          if (busy || sv.readyState < 2) return;
+          busy = true;
+          try {
+            const r = yield det.detect(sv);
+            if (r[0]) camCode(r[0].rawValue);
+          } catch (e) {
+          }
+          busy = false;
+        }), 150);
+      } else if (window.ZXing) {
+        const F = ZXing.BarcodeFormat, hints = new Map([[ZXing.DecodeHintType.POSSIBLE_FORMATS, [F.EAN_13, F.EAN_8, F.UPC_A, F.CODE_128]]]);
+        const z = rd = new ZXing.BrowserMultiFormatReader(hints, 80);
+        z.timeBetweenDecodingAttempts = 80;
+        yield z.decodeFromConstraints({ video, audio: false }, sv, (r) => {
+          if (r && my === gen) camCode(r.getText());
+        });
+        if (my !== gen) {
+          z.reset();
+          return;
+        }
+      } else throw 1;
+      $("vf").classList.add("live");
+      $("cb").textContent = "To’xtatish";
+    } catch (e) {
+      if (my !== gen) return;
+      stopCam();
+      toast(e && e.name === "NotAllowedError" ? "Kameraga ruxsat berilmadi" : "Kamera ochilmadi. Kodni qo’lda kiriting");
+    } finally {
+      starting = false;
+      $("cb").disabled = false;
+    }
+  });
+}
+function stopCam() {
+  gen++;
+  clearInterval(timer);
+  timer = null;
+  if (rd) {
+    try {
+      rd.reset();
+    } catch (e) {
+    }
+    rd = null;
+  }
+  if (stream) {
+    stream.getTracks().forEach((t) => t.stop());
+    stream = null;
+  }
+  sv.srcObject = null;
+  $("vf").classList.remove("live");
+  $("cb").textContent = "Skanerlashni boshlash";
+}
+$("cb").onclick = () => {
+  if (stream || rd || timer) stopCam();
+  else startCam();
+};
+$("fin").onclick = () => __async(this, null, function* () {
+  if (mode === "price") return toLabels();
+  if (!db) return;
+  const wb = new ExcelJS.Workbook(), ws = wb.addWorksheet("Sanoq");
+  const count = mode === "count";
+  ws.columns = (count ? [48.8, 12.8, 8.8, 18.8, 28.8] : [48.8, 12.8, 18.8, 18.8, 16.8, 28.8, 14.8, 18.8]).map((width) => ({ width }));
+  ws.addRow(count ? ["Mahsulot nomi", "Soni", "Birlik", "SAP materiali", "Ombor"] : ["Mahsulot nomi", "Kvant", "Qutidagi miqdor", "SAP materiali", "Jami miqdor", "Ombor", "Narxi", "Jami summa"]);
+  const groups = new Map();
+  list.forEach((x) => {
+    const r = find(x.code), k = r && r[2] ? [r[2], count ? r[5] : r[3], r[4]].join("|") : "#" + x.code, g = groups.get(k);
+    g ? g.qty = Math.round((g.qty + x.qty) * 1000) / 1000 : groups.set(k, { code: x.code, name: x.name, qty: x.qty, kg: x.kg });
+  });
+  Array.from(groups.values()).forEach((x, i) => {
+    const r = find(x.code), n = i + 2, box = r && r[3] !== "" ? Number(r[3].replace(",", ".")) : null;
+    ws.addRow(count ? [r ? r[0] : `${x.name} (${x.code})`, x.qty, x.kg ? "КГ" : r ? r[5] : "", r ? r[2] : "", r ? r[4] : ""] : [r ? r[0] : `${x.name} (${x.code})`, x.qty, box, r ? r[2] : "", box === null ? null : { formula: `B${n}*C${n}`, result: x.qty * box }, r ? r[4] : "", eff(r) || null, eff(r) && box !== null ? { formula: `E${n}*G${n}`, result: x.qty * box * eff(r) } : null]);
+  });
+  if (!count) {
+    let total = 0;
+    ws.eachRow((row) => {
+      const v = row.getCell(8).value;
+      if (v && v.formula) total += v.result;
+    });
+    ws.addRow(["Umumiy buyurtma summasi", null, null, null, null, null, null, { formula: `SUM(H2:H${groups.size + 1})`, result: total }]);
+  }
+  const fill = (c) => ({ type: "pattern", pattern: "solid", fgColor: { argb: c } });
+  ws.eachRow((row, n) => {
+    row.height = n === 1 ? 25.05 : 21;
+    for (let c = 1; c <= ws.columnCount; c++) {
+      const e = row.getCell(c), head = n === 1;
+      e.font = { name: "Arial", size: 10, bold: head, color: { argb: head ? "FFFFFFFF" : "FF243247" } };
+      e.fill = fill(head ? "FF245B8F" : n % 2 ? "FFF3F7FB" : "FFFFFFFF");
+      e.alignment = { vertical: "middle", horizontal: head ? "center" : c === 1 || c === 4 || c === (count ? 5 : 6) ? "left" : "center", wrapText: head };
+      e.border = head ? { top: { style: "thin", color: { argb: "FF17365D" } }, bottom: { style: "medium", color: { argb: "FF17365D" } } } : { bottom: { style: "hair", color: { argb: "FFD9E2F3" } } };
+    }
+  });
+  if (!count) {
+    ws.getColumn(7).numFmt = ws.getColumn(8).numFmt = "#,##0";
+    const last = ws.lastRow;
+    for (let c = 1; c <= 8; c++) last.getCell(c).font = { name: "Arial", size: 11, bold: true, color: { argb: "FF17365D" } };
+  }
+  ws.autoFilter = `A1:${count ? "E" : "H"}${groups.size + 1}`;
+  try {
+    const buf = yield wb.xlsx.writeBuffer();
+    finishSheet(`${count ? "sanash" : "buyurtma"}_${(new Date()).toLocaleDateString("sv-SE")}`, buf, ws);
+  } catch (e) {
+    toast(e && e.code === "declined" ? "Saqlash bekor qilindi" : "Xatolik, qayta urinib ko’ring");
+  }
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") close();
+});
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) stopCam();
+});
+if (window.visualViewport) {
+  const v = visualViewport, fit = () => {
+    $("sheet").style.bottom = Math.max(0, innerHeight - v.height - v.offsetTop) + "px";
+  };
+  v.addEventListener("resize", fit);
+  v.addEventListener("scroll", fit);
+}
+document.querySelectorAll(".drop").forEach((d) => {
+  const i = d.querySelector("input");
+  d.tabIndex = 0;
+  d.onkeydown = (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      i.click();
+    }
+  };
+  d.ondragover = (e) => {
+    e.preventDefault();
+    d.classList.add("over");
+  };
+  d.ondragleave = () => d.classList.remove("over");
+  d.ondrop = (e) => {
+    e.preventDefault();
+    d.classList.remove("over");
+    if (e.dataTransfer.files.length) {
+      i.files = e.dataTransfer.files;
+      i.dispatchEvent(new Event("change"));
+    }
+  };
+});
+(() => __async(this, null, function* () {
+  const r = (yield kv.get("ver")) === BAZA_VER ? yield kv.get("db") : null;
+  if (!r) yield kv.set("db", null);
+  const l = yield kv.get("list"), l2 = yield kv.get("list2");
+  if (Array.isArray(l)) lists.order = l;
+  if (Array.isArray(l2)) lists.count = l2;
+  if (r && r.length) index(r);
+  else view();
+}))();
+(() => {
+  const tabs = document.querySelectorAll(".seg button");
+  tabs.forEach((b) => b.onclick = () => {
+    tabs.forEach((x) => x.classList.toggle("on", x === b));
+    const t = b.dataset.t;
+    $("ps").hidden = t !== "s";
+    $("pk").hidden = t !== "k";
+    $("pn").hidden = t !== "n";
+    $("mn").hidden = t !== "s";
+    if (t !== "s") {
+      $("kb").hidden = true;
+      stopCam();
+    } else {
+      close();
+      setMode(null);
+    }
+  });
+  const L = ["0001101", "0011001", "0010011", "0111101", "0100011", "0110001", "0101111", "0111011", "0110111", "0001011"], G = ["0100111", "0110011", "0011011", "0100001", "0011101", "0111001", "0000101", "0010001", "0001001", "0010111"], R = L.map((s) => s.replace(/./g, (c) => c === "0" ? "1" : "0")), P = ["LLLLLL", "LLGLGG", "LLGGLG", "LLGGGL", "LGLLGG", "LGGLLG", "LGGGLL", "LGLGLG", "LGLGGL", "LGGLGL"];
+  const chk = (s) => {
+    let t = 0;
+    const n = s.length + 1;
+    for (let i = 0; i < s.length; i++) t += +s[i] * (n === 13 ? i % 2 ? 3 : 1 : i % 2 ? 1 : 3);
+    return (10 - t % 10) % 10;
+  };
+  function bits(c) {
+    if (c.length === 12) c = "0" + c;
+    const d = [...c].map(Number);
+    let b = "101";
+    if (c.length === 13) {
+      const p = P[d[0]];
+      for (let i = 0; i < 6; i++) b += (p[i] === "L" ? L : G)[d[i + 1]];
+      b += "01010";
+      for (let i = 7; i < 13; i++) b += R[d[i]];
+    } else {
+      for (let i = 0; i < 4; i++) b += L[d[i]];
+      b += "01010";
+      for (let i = 4; i < 8; i++) b += R[d[i]];
+    }
+    return b + "101";
+  }
+  const CY = { а: "a", б: "b", в: "v", г: "g", д: "d", е: "e", ё: "yo", ж: "j", з: "z", и: "i", й: "y", к: "k", л: "l", м: "m", н: "n", о: "o", п: "p", р: "r", с: "s", т: "t", у: "u", ф: "f", х: "x", ц: "ts", ч: "ch", ш: "sh", щ: "sh", ъ: "'", ы: "i", ь: "", э: "e", ю: "yu", я: "ya", ў: "o'", қ: "q", ғ: "g'", ҳ: "h" };
+  const HG = { а: "a", в: "b", е: "e", к: "k", м: "m", н: "h", о: "o", р: "p", с: "c", т: "t", у: "y", х: "x" };
+  const lat = (t) => t.replace(/\S+/g, (w) => {
+    if (!/[\u0400-\u04ff]/.test(w)) return w;
+    const mix = /[a-z]/i.test(w), up = w === w.toUpperCase();
+    return w.replace(/[\u0400-\u04ff]/g, (c) => {
+      const k = c.toLowerCase(), v = mix && HG[k] || CY[k] || "";
+      return c === k ? v : up ? v.toUpperCase() : v.charAt(0).toUpperCase() + v.slice(1);
+    });
+  });
+  const clean = (t) => lat(String(t == null ? "" : t)).replace(/[\u2018\u2019\u02bb\u02bc`]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/[^\x20-\x7e\u00a0-\u00ff]/g, "").replace(/\s+/g, " ").trim();
+  let it = [];
+  $("kdate").value = (/* @__PURE__ */ new Date()).toLocaleDateString("ru-RU");
+  function parse(rows) {
+    it = [];
+    const warn = [], bad = [];
+    if (rows.length) {
+      const keys = Object.keys(rows[0]), f = (re, i) => keys.find((k) => re.test(k.toLowerCase())) || keys[i];
+      const kn = f(/name|nom|mahsulot|назван|наименов/, 0), kc = f(/shtrix|code|kod|barcode|код/, 1), kq = f(/son|qty|miqdor|kol/, 2);
+      rows.forEach((r, i) => {
+        const name = clean(r[kn]);
+        let raw = r[kc];
+        if (typeof raw === "number") raw = raw.toLocaleString("fullwide", { useGrouping: false });
+        let code = String(raw == null ? "" : raw).replace(/\D/g, "");
+        if (code.length === 12) code = "0" + code;
+        const qty = Math.round(Number(String(r[kq]).replace(",", ".")));
+        if (!name && !code) return;
+        if (![8, 13].includes(code.length)) {
+          bad.push(`${i + 2}-qator: ${name} (${code.length} raqam)`);
+          return;
+        }
+        if (!(qty >= 0)) {
+          bad.push(`${i + 2}-qator: ${name}, soni noto’g’ri`);
+          return;
+        }
+        if (chk(code.slice(0, -1)) !== +code.slice(-1)) warn.push(`${name}: ${code}`);
+        it.push({ name, code, qty });
+      });
+    }
+    const w = $("kw");
+    w.textContent = "";
+    if (warn.length) w.append(h("div", { className: "warn", textContent: "Nazorat raqami standartga mos kelmaydi (o’zgartirilmadi): " + warn.join("; ") }));
+    if (bad.length) w.append(h("div", { className: "warn", textContent: "O’tkazib yuborildi: " + bad.join("; ") }));
+    $("ki").textContent = it.length ? `${it.length} ta kartochka, ${Math.ceil(it.length / 24)} ta A4 varaq.` : "Kartochka topilmadi.";
+    $("kgo").disabled = !it.length;
+  }
+  $("kf").addEventListener("change", (e) => __async(this, null, function* () {
+    const f = e.target.files[0];
+    e.target.value = "";
+    if (!f) return;
+    $("kfn").textContent = f.name;
+    try {
+      const wb = yield readWb(f);
+      parse(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: "" }));
+    } catch (x) {
+      it = [];
+      $("kgo").disabled = true;
+      $("ki").textContent = "Faylni o’qib bo’lmadi.";
+    }
+  }));
+  function pdf() {
+    const doc = new window.jspdf.jsPDF({ unit: "mm", format: "a4" }), cw = (210 - 16) / 3, ch = (297 - 20) / 8, date = clean($("kdate").value);
+    it.forEach((o, i) => {
+      if (i && i % 24 === 0) doc.addPage();
+      const k = i % 24, x = 8 + k % 3 * cw, y = 10 + Math.floor(k / 3) * ch;
+      doc.setDrawColor(60);
+      doc.setLineWidth(0.25);
+      doc.rect(x, y, cw, ch);
+      doc.setTextColor(90);
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(5.5);
+      doc.text("# " + (i + 1), x + 3, y + 3.8);
+      doc.text(date, x + cw - 3, y + 3.8, { align: "right" });
+      doc.setTextColor(25);
+      doc.setFont("helvetica", "bold");
+      let fs = 8, ls;
+      do {
+        doc.setFontSize(fs);
+        ls = doc.splitTextToSize(o.name, cw - 6);
+        fs -= 0.5;
+      } while (ls.length > 2 && fs > 6);
+      doc.text(ls, x + cw / 2, y + 8.3, { align: "center", lineHeightFactor: 1.2 });
+      const b = bits(o.code), is13 = o.code.length === 13, mw = cw * 0.5 / b.length, bh = ch - 22, x0 = x + 3 + (is13 ? 3.5 : 0), bot = y + ch - 6, top = bot - bh;
+      const guard = (n) => is13 ? n < 3 || n >= 45 && n < 50 || n >= 92 : n < 3 || n >= 31 && n < 36 || n >= 64;
+      doc.setFillColor(0);
+      for (let n = 0; n < b.length; ) {
+        if (b[n] === "1") {
+          let m = n, g = false;
+          while (m < b.length && b[m] === "1") m++;
+          for (let u = n; u < m; u++) if (guard(u)) g = true;
+          doc.rect(x0 + n * mw, top, (m - n) * mw, bh + (g ? 2 : 0), "F");
+          n = m;
+        } else n++;
+      }
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(7);
+      doc.setTextColor(0);
+      const ty = y + ch - 2.6, c = o.code;
+      if (is13) {
+        doc.text(c[0], x0 - 1.2, ty, { align: "right" });
+        doc.text(c.slice(1, 7), x0 + 24 * mw, ty, { align: "center" });
+        doc.text(c.slice(7), x0 + 71 * mw, ty, { align: "center" });
+      } else {
+        doc.text(c.slice(0, 4), x0 + 17 * mw, ty, { align: "center" });
+        doc.text(c.slice(4), x0 + 50 * mw, ty, { align: "center" });
+      }
+      const s = String(o.qty);
+      doc.setTextColor(30);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(s.length <= 3 ? 26 : 20);
+      doc.text(s, x + cw - 3, y + ch - 5, { align: "right" });
+    });
+    return doc;
+  }
+  $("kgo").onclick = () => __async(this, null, function* () {
+    const b = $("kgo");
+    b.disabled = true;
+    try {
+      const doc = pdf(), dl = DL;
+      yield dl.save({ filename: "shtrix_kartochkalar.pdf", data: doc.output("blob") });
+      toast("PDF saqlandi");
+    } catch (e) {
+      toast(e && e.code === "declined" ? "Saqlash bekor qilindi" : "Xatolik, qayta urinib ko’ring");
+    } finally {
+      b.disabled = !it.length;
+    }
+  });
+  const TP = [
+    {
+      id: "oddiy_a4",
+      t: "Oddiy narx",
+      z: "A4",
+      o: 1,
+      pg: "l",
+      x: 28.3,
+      y: 28.7,
+      cw: 391.65,
+      ch: 269,
+      c: 2,
+      r: 2,
+      g: 1,
+      nm: { s: 28, p: 32.9, m: 84.6, cx: 195.8, w: 380, l: 3 },
+      pr: { s: 56, r: 317.9, b: 224.7, mw: 212 },
+      uz: { s: 22, x: 339.6, b: 225.6 },
+      dt: { m: 2, cx: 45.6, b: 171.3, p: 11.4, s: 10 },
+      bc: { x: 6.5, y: 187.5, w: 92.5, h: 33.2 }
+    },
+    {
+      id: "oddiy_a5",
+      t: "Oddiy narx",
+      z: "A5",
+      o: 1,
+      pg: "l",
+      x: 28.3,
+      y: 28.7,
+      cw: 387.15,
+      ch: 547,
+      c: 2,
+      r: 1,
+      g: 0,
+      nm: { s: 40, p: 56.3, m: 180.3, cx: 193.6, w: 366, l: 4, k: 1 },
+      pr: { s: 80, r: 364.6, b: 386, k: 1, mw: 340 },
+      uz: { s: 20, r: 356.1, b: 431.9, k: 1 },
+      dt: { m: 1, x: 9, b: 483.6, s: 11 },
+      bc: { x: 166.6, y: 442.1, w: 218.7, h: 43.2 }
+    },
+    {
+      id: "oddiy_kichik",
+      t: "Oddiy narx",
+      z: "KICHIK",
+      o: 1,
+      pg: "l",
+      x: 16.14,
+      y: 4.9,
+      cw: 269.87,
+      ch: 109.95,
+      c: 3,
+      r: 5,
+      g: 1,
+      nm: { s: 11, p: 13.2, m: 39.6, cx: 129.3, w: 254, l: 2 },
+      pr: { s: 40, r: 248.9, b: 94.3, mw: 142 },
+      dt: { m: "r", r: 241, b: 11.7, s: 8 },
+      bc: { x: 6, y: 65.7, w: 94.2, h: 28.5 }
+    },
+    {
+      id: "chegirma_a4",
+      t: "Chegirma",
+      z: "A4",
+      o: 0,
+      pg: "l",
+      x: 28.3,
+      y: 28.7,
+      cw: 391.65,
+      ch: 269,
+      c: 2,
+      r: 2,
+      g: 1,
+      hd: { x: 0, y: -0.4, w: 391.65, h: 63.4, s: 42.9, b: 43.3, p: 1, z: 124.4, cx: 187.4 },
+      nm: { s: 24, p: 28.2, m: 115.8, cx: 195.8, w: 380, l: 2 },
+      ol: { s: 28, r: 324.6, b: 172.8, st: [241.6, 169.3, 334, 159, 2.25] },
+      pr: { s: 56, r: 317.9, b: 244.7, mw: 212 },
+      uz: { s: 20, x: 341.5, b: 243.6 },
+      dt: { m: 2, cx: 45.6, b: 211.4, p: 11.4, s: 10 },
+      bc: { x: 6.5, y: 227.6, w: 92.5, h: 33.1 },
+      pm: { cx: 45.6, b: 232, s: 7.5, bc: { x: 6.5, y: 236, w: 92.5, h: 29 } }
+    },
+    {
+      id: "chegirma_a5",
+      t: "Chegirma",
+      z: "A5",
+      o: 0,
+      pg: "l",
+      x: 28.3,
+      y: 28.7,
+      cw: 387.15,
+      ch: 547,
+      c: 2,
+      r: 1,
+      g: 0,
+      hd: { x: 0.7, y: 20.9, w: 380.6, h: 71.4, s: 47.9, b: 70, p: 1, z: 108.3, cx: 182.6 },
+      nm: { s: 24, p: 33.8, m: 177.2, cx: 193.6, w: 375, l: 3, k: 1 },
+      ol: { s: 48, r: 260.1, b: 294.5, k: 1, uz: { s: 20, r: 353.2, b: 283.4, k: 1 }, st: [79.7, 299.9, 259, 244.2, 2.25] },
+      pr: { s: 80, r: 364.6, b: 393.6, k: 1, mw: 340 },
+      uz: { s: 20, r: 356.1, b: 439.1, k: 1 },
+      dt: { m: 1, x: 9, b: 490.4, s: 11 },
+      bc: { x: 166.6, y: 449, w: 218.7, h: 43.2 },
+      pm: { x: 9, b: 504, s: 10, k: 1 }
+    },
+    {
+      id: "chegirma_kichik",
+      t: "Chegirma",
+      z: "KICHIK",
+      o: 0,
+      pg: "p",
+      x: 28.5,
+      y: 18.6,
+      cw: 406.01,
+      ch: 100.58,
+      c: 1,
+      r: 8,
+      g: 1,
+      hd: { x: 0, y: 0, w: 192.4, h: 31.8, s: 23.9, b: 23.4, cs: 0, cx: 96 },
+      nm: { s: 10.1, p: 12, m: 48.3, cx: 96.1, w: 190, l: 2 },
+      ol: { s: 16.6, r: 282.9, b: 38, uz: { s: 10.1, x: 344.2, b: 37.3, n: 1 }, st: [215.5, 44.7, 301.5, 20.4, 0.69] },
+      pr: { s: 36.8, r: 323.4, b: 85.7, mw: 100 },
+      uz: { s: 14.8, x: 345.3, b: 78.6, n: 1 },
+      dt: { m: 3, x0: 203.1, x1: 316.6, b: 9.6, s: 6.5 },
+      bc: { x: 26.6, y: 65.7, w: 144.7, h: 20.7 },
+      pm: { x: 316.6, b: 17.6, s: 6.5, f: "times", n: 1 }
+    }
+  ];
+  const fmt = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+  const AW = { " ": 0.333, "'": 0.277, "-": 0.333, ".": 0.333, ",": 0.333, ":": 0.333, ";": 0.333, "/": 0.277, "A": 0.777, "B": 0.777, "C": 0.777, "D": 0.777, "E": 0.722, "F": 0.666, "G": 0.833, "H": 0.833, "I": 0.389, "J": 0.666, "K": 0.833, "L": 0.666, "M": 0.943, "N": 0.833, "O": 0.833, "P": 0.722, "Q": 0.833, "R": 0.777, "S": 0.722, "T": 0.722, "U": 0.833, "V": 0.777, "W": 1, "X": 0.777, "Y": 0.777, "Z": 0.722 };
+  for (let i = 0; i < 10; i++) AW[i] = 0.666;
+  const HD = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABMoAAADGAQAAAAALBVH8AAAGeElEQVR42u1cPXLcNhT+AHEiFh6JpYuMzSO4TCceRUfwDQR3KXME3ySUJ4VLnSBDZ1SoZDIqKA2XSEEulyDx80DurjKZ9zW7s+ACH97/w0ISGv9R3IPBYDAYDAaDwWAwGAwGg8FgMBgMBiOAO11RH73QZ/1Z5KPWWhGf1Vq352N2rbUeZHGndbn/rO2JDKj28h25fdS6AcQw3o27VBNldIfNBzYkrZ9+AgCQVHqhAODCMiLK/bti/ExFyMdKbZj0PWWCn+Hcxi++7+Uusfip/WS8+HEL5zYuJzSGPWOr1IZ1BEH8+2es2yg9XyyCRKVHEuMr4fvCbbJA5rfsGGpqPqUb73wS2g+m+w8S+zp0aqONXIWpffbZ/MWcUYoIX7VRSyOsVjkEEjI2YQYVKrVPJDuGGc+kI0IYY9lWWyuw8HoXkoWrGshm0s/NdfNoagrkXaa2DVmH4yEdZkCcOoNXwslss4U5ksVSkzZ9udONT8LyyFJ7FzF1wE+EGbsn9piGlSK9SupAWxoAam9sOY7UJkpqI75dwe3s2eLxLGwvLpX9EDmAxjr2RQghhDjUE4IUA48gtQKAzvGXS0lzD/y7l4GasU8mGkgXXpWHTVna7eMV0EW4zk0B4DfgH2DRuuyKhaenG6UmAOBXAH+EklwvrRcF6Byvi8HvCyPLZkYoIqlJAFoB6KApYe0JAJ4sZvkaKAtUwIHt6u4AQKuOIveqd+WlWeqDCgUxJQeoJQCe+3gabC+LvWp2NrNU87fFnDmxdMAifFYNoVobVlAiKlWIfriIo5aO4bOuCWIflP77N+/0xTI3dCvi2rjf5ishTw1K/9Nlhe5lq4DxSVtAGE4CXigZ8Kl/eXSaxaFwFoY02zpQFUlfCl0n8pM+3kVMQDvrSmd2nfb5OY2mRj2TSvxu2BymT+zDkVIrcCqkR1BoEzGBWrVMBtRtoGCTOB+yrVJT4TJtoiHiMa5Qpu/nQNUFBCPXe120MxfG2zJUFZ1LoRbn0rEKtWzkRmutdb3ZeNTyrTqy1O4mVKkhMF9sWq0KHkdqjtKJKWYWy1T+IHoWW6uBFJAHGQtAByVwSmqZGcKTQyyXlFpiKzVq4kjmeaoLxii55aQiDw63e1+RRgWXUHxcnlDDhRmXs8jq5lwhVxhpJp14x6mpXWvL76fKjPu54ZPNW0rt8kBAASWK+W8ljb8qOiG19we7L5fOVb+l1KqFN2vTtVv/8qejdj2hV/WO0EUVXnJLAeatAGpPlVLslxKnCrnhnZeHJCrpZcpxFErrkppZv6eAsjc99VYhd39XoQWSdDyEmGqmOC61/gScUuJ2h1dpqaRVvEJnW7knU/EcA4gsqh06gkITUsmkzTJFDiGu9BYvSWyfExXR64Xpj0LU66SWHz0h9G2AWsojO51CJa1iKw2FpKTgYz1YoFp8E+i/d2vOA84T157DOTCJpBZzEOaLTQ+mP7RxXb88VX9sTtUcS6EJ8cstog4xG0sEkJHUYgwwJ29iu9Sq0e0uQsVRF7CbW9MDHiyJUMRQq0fbTkLK0k6X+SKEQVs7XUdFBo+eU0pRVkJ33XKrQpvRgLKMEDmkxz0pd8KKSKn1nHJKfPPdWnTcpCPemEysztRfkCl3lMBVkBqH0lXT5JFSk/3m5JboURuTV/GxSVpzsqgAXIWvmFYAPgDT23iO3F9PUmgC6P4WS+ELPtJ9KPA5HOrrwdhEaY+yakq0jex2HVdQLvslQ9GjQb+FK0c8LgINYuUrJaQjKdf4ANdV68LMP9eUs5XWTPHtKg8dTiy0e/Sm97WX1NtO6LmL1FaDSGKkVtF9qQvE48z6ZLbWQ6c9dshavX8uYaQDPdlyPiq38e1ebitgSn9kSaYyLGPaRDu1LoJlFTG7srqRiKGmQa+ba/JYfF3vvzIclHtDbgUrPZ2/ItQk0mtAXyMK68pftP2QsR4uvT1aKIdOmuClxlyGKsyHixhqz5aFg5XgTtlo3/pLYO2riqRPFM9hag/+Z7MN/Zr36I8QfZ6XVkA3hxW/vVdUL5gYchHqDqZpW1PSlpXaEyENzVLVLrLfIkQ7K7VX48WPQbKP9FSRmkEjjaKme+18p1B7dOu+Dpt8FSu1/t9NvpBOWnYZANyrYDqYGle74uznUEnS/x5Va73mjGo1bjQ5H1+c8y9XGQwGg8FgMBgMBoPBYDAYDAaDwWAwGAwGg8FgMBiM/wX+BdnzvCi26d3zAAAAAElFTkSuQmCC";
+  function fnt(doc, o, s) {
+    let fam = "helvetica", st = o.n ? "normal" : "bold", cs2 = o.c || 0, z = o.z || 100;
+    if (o.f === "times") {
+      fam = "times";
+      st = "normal";
+    } else if (o.k && doc.__djv && !/^[\d\s]+$/.test(s || "")) {
+      fam = "DJV";
+      st = "bold";
+    } else if (o.h && doc.__pop) {
+      fam = "POP";
+      st = "bold";
+    }
+    doc.setFont(fam, st);
+    doc.setFontSize(o.s);
+    return [cs2, z];
+  }
+  function abw(s, sz) {
+    let a = 0;
+    for (const ch of s) {
+      const w = AW[ch === " " ? " " : ch];
+      if (w == null) return null;
+      a += w * sz;
+    }
+    return a;
+  }
+  function tw(doc, s, o) {
+    if (o.k) {
+      const a = abw(s, o.s);
+      if (a != null) return a;
+    }
+    const [cs2, z] = fnt(doc, o, s);
+    return (doc.getTextWidth(s) + cs2 * s.length) * z / 100;
+  }
+  function txt(doc, s, x, y, o) {
+    const col = o.w ? 255 : 0;
+    doc.setTextColor(col, col, col);
+    const ab = o.k ? abw(s, o.s) : null;
+    if (ab != null) {
+      fnt(doc, o, s);
+      let X2 = o.a === "r" ? x - ab : o.a === "c" ? x - ab / 2 : x;
+      doc.setDrawColor(col, col, col);
+      doc.setLineWidth(o.s * (/^[\d\s]+$/.test(s) ? 0.04 : 0.035));
+      for (const ch of s) {
+        const adv = AW[ch === " " ? " " : ch] * o.s;
+        if (ch !== " " && ch !== " ") {
+          const gw = doc.getTextWidth(ch), zz = Math.max(70, Math.min(140, adv / gw * 100));
+          doc.internal.write(zz.toFixed(2) + " Tz");
+          doc.text(ch, X2, y, { renderingMode: "fillThenStroke" });
+        }
+        X2 += adv;
+      }
+      doc.internal.write("100 Tz");
+      return ab;
+    }
+    const [cs2, z] = fnt(doc, o, s), k = z / 100, w = (doc.getTextWidth(s) + cs2 * s.length) * k;
+    let X = x;
+    if (o.a === "r") X = x - w + cs2 * k;
+    else if (o.a === "c") X = x - (w - cs2 * k) / 2;
+    if (z !== 100) doc.internal.write(z.toFixed(2) + " Tz");
+    if (o.k) {
+      doc.setDrawColor(col, col, col);
+      doc.setLineWidth(o.s * 0.02);
+      doc.text(s, X, y, { charSpace: cs2, renderingMode: "fillThenStroke" });
+    } else doc.text(s, X, y, { charSpace: cs2 });
+    if (z !== 100) doc.internal.write("100 Tz");
+    return w;
+  }
+  function wrap(doc, t, s, k, maxW) {
+    const wd = (q) => tw(doc, q, { s, k }), out = [];
+    let cur2 = "";
+    t.split(/\s+/).filter(Boolean).forEach((w) => {
+      while (wd(w) > maxW && w.length > 1) {
+        let n = w.length - 1;
+        while (n > 1 && wd(w.slice(0, n)) > maxW) n--;
+        if (cur2) {
+          out.push(cur2 + " ");
+          cur2 = "";
+        }
+        out.push(w.slice(0, n));
+        w = w.slice(n);
+      }
+      const q = cur2 ? cur2 + " " + w : w;
+      if (wd(q) <= maxW) cur2 = q;
+      else {
+        out.push(cur2 + " ");
+        cur2 = w;
+      }
+    });
+    if (cur2) out.push(cur2);
+    return out;
+  }
+  function bar(doc, code, x, y, w, h2) {
+    const b = [8, 12, 13].includes(code.length) ? bits(code) : "", mw = w / (b.length || 1), bh = h2 * 0.74;
+    doc.setFillColor(0, 0, 0);
+    for (let n = 0; n < b.length; ) {
+      if (b[n] === "1") {
+        let m = n;
+        while (m < b.length && b[m] === "1") m++;
+        doc.rect(x + n * mw, y, (m - n) * mw, bh, "F");
+        n = m;
+      } else n++;
+    }
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(Math.min(h2 * 0.26, 9));
+    doc.setTextColor(0, 0, 0);
+    [...code].forEach((d, i) => doc.text(d, x + (i + 0.5) * w / code.length, y + h2 - h2 * 0.04, { align: "center" }));
+  }
+  function card(doc, T, it2, X, Y, now) {
+    var _a, _b, _c;
+    const P2 = (s2, x, y, o) => txt(doc, s2, X + x, Y + y, o);
+    if (T.hd && T.z !== "KICHIK") {
+      const q = T.hd;
+      doc.addImage(HD, "PNG", X + q.x, Y + q.y, q.w, q.h, "hd");
+    } else if (T.hd) {
+      const q = T.hd;
+      doc.setFillColor(51, 51, 51);
+      doc.rect(X + q.x, Y + q.y, q.w, q.h, "F");
+      P2("CHEGIRMA", (_a = q.cx) != null ? _a : q.x + q.w / 2, q.b, { s: q.s, a: "c", w: 1, h: q.p, z: q.z, c: q.cs });
+    }
+    const N = T.nm;
+    let s = N.s, L2 = wrap(doc, it2.name, s, N.k, N.w);
+    for (let i = 0; i < 4 && L2.length > N.l; i++) {
+      s *= 0.9;
+      L2 = wrap(doc, it2.name, s, N.k, N.w);
+    }
+    const pp = N.p * s / N.s;
+    L2.forEach((q, i) => P2(q, N.cx, N.m + (i - (L2.length - 1) / 2) * pp, { s, a: "c", k: N.k }));
+    const O = T.ol;
+    if (O && it2.old > 0) {
+      P2(fmt(it2.old), O.r, O.b, { s: O.s, a: "r", k: O.k });
+      if (O.uz) P2("UZS", (_b = O.uz.x) != null ? _b : O.uz.r, O.uz.b, { s: O.uz.s, a: O.uz.r != null ? "r" : "l", k: O.uz.k, n: O.uz.n });
+      const k = O.st;
+      doc.setDrawColor(0, 0, 0);
+      doc.setLineWidth(k[4]);
+      doc.line(X + k[0], Y + k[1], X + k[2], Y + k[3]);
+    }
+    let ps = T.pr.s;
+    const pt = fmt(it2.price), pw = tw(doc, pt, { s: ps, k: T.pr.k });
+    if (pw > T.pr.mw) ps *= T.pr.mw / pw;
+    P2(pt, T.pr.r, T.pr.b, { s: ps, a: "r", k: T.pr.k });
+    if (T.uz) P2("UZS", (_c = T.uz.x) != null ? _c : T.uz.r, T.uz.b, { s: T.uz.s, a: T.uz.r != null ? "r" : "l", k: T.uz.k, n: T.uz.n });
+    const D = T.dt;
+    if (D.m === 3 && it2.mat) P2(it2.mat, D.x0, D.b, { s: D.s, n: 1, f: "times" });
+    if (T.o && D.m === 2) {
+      P2(now.d, D.cx, D.b, { s: D.s, a: "c", n: 1 });
+      P2(now.t, D.cx, D.b + D.p, { s: D.s, a: "c", n: 1 });
+    } else if (T.o && D.m === 1) P2(now.d + " " + now.t, D.x, D.b, { s: D.s, k: 1 });
+    else if (T.o && D.m === "r") P2(now.d + " " + now.t, D.r, D.b, { s: D.s, a: "r", n: 1 });
+    const M = T.pm && it2.p ? T.pm : null;
+    if (M) {
+      const o = { s: M.s, k: M.k, n: M.n, f: M.f };
+      if (M.cx != null) {
+        o.a = "c";
+        P2(it2.p, M.cx, M.b, o);
+      } else P2(it2.p, M.x, M.b, o);
+    }
+    const B = M && M.bc ? M.bc : T.bc;
+    bar(doc, it2.code, X + B.x, Y + B.y, B.w, B.h);
+  }
+  function mk(jsPDF, T, items) {
+    const doc = new jsPDF({ unit: "pt", format: "a4", orientation: T.pg === "p" ? "portrait" : "landscape", compress: true }), per = T.c * T.r, d = /* @__PURE__ */ new Date(), p2 = (n) => String(n).padStart(2, "0");
+    const now = { d: `${p2(d.getDate())}.${p2(d.getMonth() + 1)}.${d.getFullYear()}`, t: `${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}` };
+    items.forEach((it2, i) => {
+      if (i && i % per === 0) doc.addPage();
+      const k = i % per, X = T.x + k % T.c * T.cw, Y = T.y + Math.floor(k / T.c) * T.ch;
+      if (T.g) {
+        doc.setDrawColor(51, 51, 51);
+        doc.setLineWidth(0.75);
+        doc.rect(X, Y, T.cw, T.ch);
+      }
+      card(doc, T, it2, X, Y, now);
+    });
+    return doc;
+  }
+  let nT = null, nWb = null, nIt = [], nSh = "";
+  const ntg = $("ntg");
+  TP.forEach((T) => {
+    const pg = h("div", { className: "pg" + (T.pg === "p" ? " p" : "") });
+    pg.style.gridTemplateColumns = `repeat(${T.c},1fr)`;
+    pg.style.gridTemplateRows = `repeat(${T.r},1fr)`;
+    for (let i = 0; i < T.c * T.r; i++) pg.append(h("i", { className: "pc" + (T.o ? "" : " c") }));
+    const b = h(
+      "button",
+      { className: "tc", onclick: () => {
+        nT = T;
+        [...ntg.children].forEach((x) => x.classList.toggle("on", x === b));
+        $("n2").hidden = false;
+        $("n2t").textContent = `Excel fayl · ${T.t} ${T.z === "KICHIK" ? "kichik" : T.z}`;
+        $("nhint").textContent = "Kerakli ustunlar: Наименование товара, EAN-код, Цена" + (T.o ? "" : ", Старая цена. Aksiya muddati uchun: Действует с:, Действует по:");
+        if (nWb) nload(true);
+        else $("n2").scrollIntoView({ behavior: "smooth", block: "nearest" });
+      } },
+      pg,
+      h("b", { textContent: T.t }),
+      h("small", { textContent: `${T.z === "KICHIK" ? "Kichik" : T.z} · varaqda ${T.c * T.r} ta` })
+    );
+    ntg.append(b);
+  });
+  const z2 = (n) => String(n).padStart(2, "0");
+  function dstr(v) {
+    if (v == null || v === "") return "";
+    if (v instanceof Date) return z2(v.getDate()) + "." + z2(v.getMonth() + 1) + "." + v.getFullYear();
+    if (typeof v === "number" && v > 2e4 && v < 8e4) {
+      const d = new Date(Math.round((v - 25569) * 864e5));
+      return z2(d.getUTCDate()) + "." + z2(d.getUTCMonth() + 1) + "." + d.getUTCFullYear();
+    }
+    const t = String(v).trim();
+    let m = t.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (m) return `${m[3]}.${m[2]}.${m[1]}`;
+    m = t.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{2,4})/);
+    if (m) return `${z2(m[1])}.${z2(m[2])}.${m[3].length === 2 ? "20" + m[3] : m[3]}`;
+    return t.slice(0, 12);
+  }
+  function nchips() {
+    const c = $("nsh");
+    c.textContent = "";
+    if (!nWb || nWb.SheetNames.length < 2) return;
+    nWb.SheetNames.forEach((n) => c.append(h("button", { className: "ch" + (n === nSh ? " on" : ""), textContent: n, onclick: () => {
+      nSh = n;
+      nload(false);
+    } })));
+  }
+  function heads(a) {
+    const low = (r) => Array.from(r || [], (x) => String(x == null ? "" : x).trim().toLowerCase());
+    const PR = /нов.*цена|yeni fiyat|yangi narx|new price|^(цена|narx|price)$/;
+    let hi = a.findIndex((r) => low(r).some((c) => PR.test(c)));
+    if (hi < 0) hi = 0;
+    const top = low(a[hi - 1]), cur2 = low(a[hi]), hd = [];
+    for (let i = 0; i < Math.max(top.length, cur2.length); i++) hd.push(((top[i] || "") + " " + (cur2[i] || "")).trim());
+    const ix = (...res) => {
+      for (const re of res) {
+        const i = cur2.findIndex((x) => re.test(x));
+        if (i >= 0) return i;
+        const k = hd.findIndex((x) => re.test(x));
+        if (k >= 0) return k;
+      }
+      return -1;
+    };
+    const or = (v, d) => v < 0 ? d : v;
+    return {
+      hi,
+      cn: or(ix(/наименов|назван|товар|name|nom|mahsulot/), 1),
+      ce: ix(/ean|штрих|barkod|barcode|shtrix/, /^код$|^kod$/),
+      cp: or(ix(PR), 3),
+      co: or(ix(/стар|eski|old/), 4),
+      cm: ix(/материал|material|sap/),
+      cf: ix(/начало акции|действует с|boshlan|başlang/),
+      ct: ix(/конец акции|действует по|tugash|bitiş/)
+    };
+  }
+  window.TPL = Object.fromEntries(TP.map((T) => [T.id, `${T.o ? "Oddiy" : "Chegirma"} ${T.z === "KICHIK" ? "kichik" : T.z}`]));
+  let own = new Map(), picked = null;
+  ntg.addEventListener("click", (e) => {
+    const i = [...ntg.children].findIndex((x) => x.contains(e.target));
+    if (e.isTrusted && i >= 0) picked = TP[i];
+  }, true);
+  const okey = (x) => `${x.code || x.name}|${x.price}`;
+  window.heads = heads;
+  window.fromScan = (items) => {
+    own = new Map(items.filter((x) => x[4]).map((x) => [okey({ code: String(x[1]).replace(/\D/g, ""), price: x[2] }), { tp: x[4], old: x[5] }]));
+    nWb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(nWb, XLSX.utils.aoa_to_sheet([["Наименование товара", "EAN-код", "Цена", "SAP Материал", "Старая цена", "Действует с:", "Действует по:"], ...items.map((x) => [x[0], x[1], x[2], x[3], x[5] || "", x[6] || "", x[7] || ""])]), "Skaner");
+    nSh = "";
+    nauto("Skaner");
+    ntg.children[TP.findIndex((T) => T.o && T.z === nT.z)].click();
+    $("nhint").textContent = own.size ? `${own.size} ta tovarga alohida shablon tanlangan, ular uchun alohida PDF chiqadi.` : "Skanerlangan tovarlar. O’lchamni 1-bo’limdan tanlang.";
+  };
+  function nauto(fname) {
+    const name = nWb.SheetNames.find((n) => nWb.Sheets[n]["!ref"]) || nWb.SheetNames[0];
+    const a = XLSX.utils.sheet_to_json(nWb.Sheets[name], { header: 1, defval: "" });
+    const k = heads(a), text = [fname, name].concat(a.slice(0, k.hi + 1).map((r) => r.join(" "))).join(" ").toLowerCase();
+    const rows = a.slice(k.hi + 1).filter((r) => r[k.cp]);
+    let sale, why;
+    if (/акци|скидк|indirim|i̇ndirim|kampanya|chegirma|aksiya/.test(text)) [sale, why] = [true, "faylda aksiya yoki chegirma so’zi bor"];
+    else if (/изменени[ея] цен|переоценк|narx o.zgar|fiyat değiş/.test(text)) [sale, why] = [false, "faylda narx o’zgarishi yozilgan"];
+    else if (rows.some((r) => k.cf >= 0 && k.ct >= 0 && r[k.cf] && r[k.ct])) [sale, why] = [true, "aksiya boshlanish va tugash sanalari bor"];
+    else {
+      sale = rows.filter((r) => +r[k.co] > +r[k.cp]).length > rows.length / 2;
+      why = sale ? "ko’p mahsulotda eski narx yangisidan katta" : "aksiya belgisi topilmadi";
+    }
+    const size = nT ? nT.z : "A4";
+    const n = picked && fname !== "Skaner" ? TP.indexOf(picked) : TP.findIndex((T) => !T.o === sale && T.z === size);
+    nT = TP[n];
+    [...ntg.children].forEach((x, i) => x.classList.toggle("on", i === n));
+    $("n2t").textContent = `Excel fayl · ${nT.t} ${size === "KICHIK" ? "kichik" : size}`;
+    $("nhint").textContent = picked && fname !== "Skaner" ? "1-bo’limda tanlangan shablon hamma tovarga qo’llandi. Bittasini o’zgartirish uchun ustiga bosing." : `Aniqlandi: ${nT.t} (${why}). O’lcham yoki turni 1-bo’limdan o’zgartirishingiz mumkin.`;
+    if (picked && fname !== "Skaner" && sale !== !nT.o) $("nhint").textContent += ` Diqqat: fayl ${sale ? "chegirma" : "oddiy narx"}ga o’xshaydi.`;
+  }
+  function nload(repick) {
+    if (!nT || !nWb) return;
+    if (repick || !nSh) {
+      const k = nT.z.toUpperCase(), n = nWb.SheetNames;
+      nSh = n.find((x) => x.toUpperCase() === k) || n.find((x) => x.toUpperCase().includes(k)) || n[0];
+    }
+    nchips();
+    const a = XLSX.utils.sheet_to_json(nWb.Sheets[nSh], { header: 1, defval: "" });
+    const { hi, cn, ce, cp, co, cm, cf, ct } = heads(a);
+    const money = (v) => {
+      let t = String(v).replace(/\s/g, "");
+      if (typeof v === "string" && /^[1-9]\d{0,2}([.,]\d{3})+$/.test(t)) t = t.replace(/[.,]/g, "");
+      return Number(t.replace(",", "."));
+    };
+    nIt = [];
+    const bad = [];
+    let noold = 0;
+    a.slice(hi + 1).forEach((r, i) => {
+      const name = clean(r[cn]), e = r[ce], code = String(typeof e === "number" ? e.toLocaleString("fullwide", { useGrouping: false }) : e).replace(/\D/g, ""), price = money(r[cp]), old = money(r[co]);
+      if (!name && !code) return;
+      const ln = hi + i + 2;
+      if (!(price > 0)) {
+        bad.push(`${ln}-qator: ${name} (narx noto’g’ri)`);
+        return;
+      }
+      if (!nT.o && !(old > 0)) noold++;
+      const pa = cf >= 0 ? dstr(r[cf]) : "", pb = ct >= 0 ? dstr(r[ct]) : "", promo = pa && pb ? `${pa} - ${pb}` : pa ? `${pa} dan` : pb ? `${pb} gacha` : "";
+      nIt.push({ name, code, price, old: old > 0 ? old : 0, mat: cm >= 0 ? cs(r[cm]) : "", p: promo });
+    });
+    const found = [], many = [], lost = [], empty = nIt.filter((x) => !x.code);
+    if (empty.length && db) {
+      const key = (t) => clean(t).toLowerCase().replace(/[^a-z0-9%+]/g, "");
+      const ok = (c) => c.length === 8 || c.length === 13 ? chk(c.slice(0, -1)) === +c.slice(-1) : c.length === 12 && chk("0" + c.slice(0, -1)) === +c.slice(-1);
+      const names = new Map(), saps = new Map(), add = (m, k, c) => {
+        if (k) m.has(k) ? m.get(k).push(c) : m.set(k, [c]);
+      };
+      db.rows.forEach((r) => {
+        if (![8, 12, 13].includes(r[1].length)) return;
+        add(names, key(r[0]), r[1]);
+        add(saps, r[2], r[1]);
+      });
+      empty.forEach((x) => {
+        const list2 = names.get(key(x.name)) || saps.get(x.mat);
+        if (!list2) return lost.push(x.name);
+        x.code = list2.find(ok) || list2[0];
+        found.push(`${x.name}: ${x.code}`);
+        if (list2.length > 1) many.push(`${x.name}: ${list2.join(", ")}`);
+      });
+    }
+    let onSale = 0;
+    nIt.forEach((x) => {
+      const s = saleOf(x.code, x.mat);
+      if (s) {
+        x.old = s.old || (x.price > s.price ? x.price : x.old);
+        x.price = s.price;
+        x.p = `${dmy(s.from)} - ${dmy(s.to)}`;
+        if (nT.o) x.tp = `chegirma_${nT.id.split("_")[1]}`;
+        onSale++;
+      }
+    });
+    nIt.forEach((x) => {
+      const o = own.get(okey(x));
+      if (o) {
+        x.tp = o.tp;
+        if (o.old) x.old = o.old;
+      }
+    });
+    const pages = TP.reduce((s, T) => s + Math.ceil(nIt.filter((x) => (x.tp || nT.id) === T.id).length / (T.c * T.r)), 0);
+    $("n3").hidden = false;
+    const sm = $("nsum");
+    sm.textContent = "";
+    [`${nIt.length} ta yorliq`, `${pages} ta A4 varaq`, nT.pg === "p" ? "tik varaq" : "albom varaq"].forEach((t) => sm.append(h("span", { textContent: t })));
+    const w = $("nw");
+    w.textContent = "";
+    const addW = (t, l) => {
+      const d = h("details", { className: "warn" }, h("summary", { textContent: t }));
+      if (l && l.length) d.append(h("div", { textContent: l.join("\n"), style: "white-space:pre-line;margin-top:6px" }));
+      w.append(d);
+    };
+    if (onSale) addW(`${onSale} ta mahsulotga amaldagi chegirma narxi qo’llandi`);
+    if (empty.length && !db) addW(`${empty.length} ta mahsulotda shtrix kod yo’q. Sanoq bo’limida bazani yuklab, faylni qayta tanlang`);
+    if (found.length) addW(`${found.length} ta shtrix kod bazadan olindi`, found);
+    if (many.length) addW(`${many.length} ta mahsulotda bir nechta shtrix kod bor, bittasi tanlandi. Tekshiring`, many);
+    if (lost.length) addW(`${lost.length} ta mahsulot bazadan topilmadi, yorlig’i shtrix kodsiz chiqadi`, lost);
+    const up = nT.o ? 0 : nIt.filter((x) => x.old && x.old <= x.price).length;
+    if (up) addW(`${up} ta mahsulotda eski narx yangi narxdan katta emas. Bu chegirma emas, narxlarni tekshiring`);
+    if (bad.length) addW(`${bad.length} ta qator o’tkazib yuborildi`, bad.slice(0, 30));
+    if (noold) addW(`${noold} ta mahsulotda eski narx yo’q, yorlig’ida eski narx chiqmaydi`);
+    if (!nT.o && cf < 0 && ct < 0) addW("Aksiya muddati ustunlari topilmadi (Действует с:, Действует по:), yorliqlarda muddat chiqmaydi");
+    const L2 = $("nlist");
+    L2.textContent = "";
+    if (nIt.length) L2.append(h("div", { className: "mut", textContent: "Shablonini o’zgartirish uchun tovar ustiga bosing" }));
+    const grp = new Map([[nT.id, []]]);
+    nIt.forEach((x) => {
+      const id = x.tp || nT.id;
+      grp.has(id) ? grp.get(id).push(x) : grp.set(id, [x]);
+    });
+    grp.forEach((items, id) => {
+      if (!items.length) return;
+      L2.append(h("div", { className: "gh" + (id === nT.id ? "" : " alt"), textContent: `${id === nT.id ? "Asosiy" : "Alohida"}: ${window.TPL[id]} · ${items.length} ta` }));
+      items.forEach((x) => L2.append(h("div", { className: "nr pick", onclick: () => tplSheet(x.name, x.price, x.old, (id, old) => {
+      id ? own.set(okey(x), { tp: id, old }) : own.delete(okey(x));
+      nload(true);
+    }) }, h("div", {}, h("b", { textContent: x.name }), h("small", { textContent: x.code + (x.p && !id.startsWith("oddiy") ? " · " + x.p : "") }), h("small", { textContent: x.old && !window.TPL[id].startsWith("Oddiy") ? `Eski narx: ${x.old.toLocaleString("ru-RU")}` : "" })), h("b", { textContent: x.price.toLocaleString("ru-RU") }))));
+    });
+    if (!nIt.length) L2.append(h("div", { className: "mut", textContent: "Yorliq topilmadi. Ustun nomlarini tekshiring." }));
+    $("nbar").hidden = !nIt.length;
+    $("nbt").textContent = `${nIt.length} ta yorliq`;
+    $("nbs").textContent = `${pages} ta varaq · ${nT.t} ${nT.z === "KICHIK" ? "kichik" : nT.z}`;
+    $("ngo").disabled = !nIt.length;
+    if (nIt.length) $("n3").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+  $("nf").addEventListener("change", (e) => __async(this, null, function* () {
+    const f = e.target.files[0];
+    e.target.value = "";
+    if (!f) return;
+    $("nfn").textContent = f.name;
+    try {
+      nWb = yield readWb(f);
+      nSh = "";
+      own = new Map();
+      nauto(f.name);
+      nload(true);
+    } catch (x) {
+      nWb = null;
+      nIt = [];
+      $("nbar").hidden = true;
+      $("n3").hidden = true;
+      toast("Faylni o’qib bo’lmadi");
+    }
+  }));
+  $("ngo").onclick = () => __async(this, null, function* () {
+    const b = $("ngo");
+    b.disabled = true;
+    b.textContent = "Tayyorlanmoqda…";
+    try {
+      const groups = new Map();
+      nIt.forEach((x) => {
+        const T = TP.find((t) => t.id === x.tp) || nT;
+        groups.has(T) ? groups.get(T).push(x) : groups.set(T, [x]);
+      });
+      for (const [T, items] of groups) yield DL.save({ filename: `narx_${T.id}.pdf`, data: mk(window.jspdf.jsPDF, T, T.o ? items.map((x) => Object.assign({}, x, { p: "" })) : items).output("blob") });
+      toast("PDF saqlandi");
+    } catch (e) {
+      toast(e && e.code === "declined" ? "Saqlash bekor qilindi" : "Xatolik, qayta urinib ko’ring");
+    } finally {
+      b.textContent = "PDF yaratish";
+      b.disabled = !nIt.length;
+    }
+  });
+  $("nex").onclick = () => __async(this, null, function* () {
+    const ws = XLSX.utils.aoa_to_sheet([["Статус", "Наименование товара", "EAN-код", "Цена", "Старая цена", "Действует с:", "Действует по:"], [1, "SUZMA 13% 400GR HOLA", "4780021081122", 18500, 21950, "10.12.2026", "03.01.2027"], [2, "YOGURT BANAN 3% 100GR DANONINO", "4870206412985", 6300, 8500, "10.12.2026", "03.01.2027"]]);
+    ws["!cols"] = [{ wch: 8 }, { wch: 44 }, { wch: 16 }, { wch: 10 }, { wch: 12 }, { wch: 14 }, { wch: 14 }];
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Data");
+    try {
+      const dl = DL;
+      yield dl.save({ filename: "narx_namuna.xlsx", data: XLSX.write(wb, { type: "array", bookType: "xlsx" }) });
+      toast("Namuna saqlandi");
+    } catch (e) {
+      toast("Xatolik, qayta urinib ko’ring");
+    }
+  });
+})();
+</script>
+</body>
+</html>
